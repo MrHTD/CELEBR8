@@ -437,7 +437,6 @@
         </div>
     </header>
 
-
     <!-- Main Hero -->
     <main
         class="w-full max-w-4xl mx-auto px-3 sm:px-4 py-6 sm:py-12 flex flex-col items-center justify-center text-center z-20 flex-1">
@@ -574,7 +573,7 @@
             <div class="mb-4 pr-8">
                 <span
                     class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-cyan-500/15 border border-cyan-400/30 text-[11px] font-semibold text-cyan-300 mb-2">
-                    <i class="fa-regular fa-calendar"></i> Auto-Updates Daily by Month & Day
+                    <i class="fa-regular fa-calendar"></i> Picks Today or Nearest Upcoming Birthday
                 </span>
                 <h3 class="text-xl sm:text-2xl font-extrabold text-white">Calendar Birthday Sync</h3>
                 <p id="calendarSyncStatus" class="text-xs sm:text-sm text-gray-400 mt-1">
@@ -595,57 +594,19 @@
                 </button>
             </form>
 
-            <!-- Google Calendar / ICS Sync Controls -->
-            <div class="bg-white/5 p-3.5 rounded-2xl border border-white/10 mb-4 space-y-2.5">
-                <div class="flex flex-wrap items-center justify-between gap-2">
-                    <span class="text-xs font-semibold text-gray-200">Google Calendar / .ICS Sync</span>
-                    <label
-                        class="cursor-pointer px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-[11px] font-semibold text-cyan-300 transition-all">
-                        <i class="fa-solid fa-file-import mr-1"></i> Import .ics File
-                        <input id="icsFileInput" type="file" accept=".ics,text/calendar" class="hidden">
-                    </label>
-                </div>
-                <div class="grid grid-cols-1 sm:grid-cols-12 gap-2">
-                    <input id="gcalApiKey" type="password" placeholder="Google Calendar API Key (optional)"
-                        class="sm:col-span-5 px-3 py-2 rounded-xl bg-black/40 border border-white/15 text-xs text-white placeholder-gray-500 focus:outline-none focus:border-cyan-400">
-                    <input id="gcalId" type="text"
-                        placeholder="Calendar ID (e.g. primary or ...@group.calendar.google.com)"
-                        class="sm:col-span-5 px-3 py-2 rounded-xl bg-black/40 border border-white/15 text-xs text-white placeholder-gray-500 focus:outline-none focus:border-cyan-400">
-                    <button id="syncGoogleCalBtn" type="button"
-                        class="sm:col-span-2 px-3 py-2 rounded-xl bg-cyan-500/20 hover:bg-cyan-500/30 border border-cyan-400/40 text-cyan-200 text-xs font-bold transition-all">
-                        Sync
-                    </button>
-                </div>
-                <p class="text-[11px] text-gray-400">
-                    Tip: For private Google Calendars without a public API key, export your calendar as <span
-                        class="text-gray-200">.ics</span> and import it here.
-                </p>
-            </div>
-
             <!-- Saved Birthdays List -->
             <div>
                 <div class="flex items-center justify-between mb-2">
-                    <span class="text-xs font-semibold uppercase tracking-wider text-gray-400">Tracked Birthdays</span>
-                    <button id="resetDefaultBdaysBtn" type="button" class="text-[11px] text-pink-400 hover:underline">
-                        Reset to Default
-                    </button>
+                    <span class="text-xs font-semibold uppercase tracking-wider text-gray-400">Tracked Birthdays (Sorted by Nearest)</span>
                 </div>
-                <ul id="birthdayList" class="space-y-2 max-h-44 overflow-y-auto pr-1"></ul>
+                <ul id="birthdayList" class="space-y-2 max-h-52 overflow-y-auto pr-1"></ul>
             </div>
         </div>
     </div>
 
     <script>
         document.addEventListener('DOMContentLoaded', () => {
-            const STORAGE_KEY = 'celebr8_birthdays_v1';
-            const GCAL_CONFIG_KEY = 'celebr8_gcal_config_v1';
-            const DEFAULT_HONOREE = 'NAME';
-
             const animatedTitle = document.getElementById('animatedTitle');
-            const specialNameEl = document.getElementById('specialName');
-            const modalNameEl = document.getElementById('modalName');
-            const birthdaySourceBadge = document.getElementById('birthdaySourceBadge');
-            const calendarSyncStatus = document.getElementById('calendarSyncStatus');
             const celebrateBtn = document.getElementById('celebrateBtn');
             const confettiBtn = document.getElementById('confettiBtn');
             const heroCard = document.getElementById('heroCard');
@@ -661,240 +622,7 @@
             const closeCalendarBtn = document.getElementById('closeCalendarBtn');
             const calendarModal = document.getElementById('calendarModal');
             const calendarModalContainer = document.getElementById('calendarModalContainer');
-            const addBirthdayForm = document.getElementById('addBirthdayForm');
-            const bdayPersonName = document.getElementById('bdayPersonName');
-            const bdayDateInput = document.getElementById('bdayDateInput');
-            const birthdayListEl = document.getElementById('birthdayList');
-            const resetDefaultBdaysBtn = document.getElementById('resetDefaultBdaysBtn');
-            const icsFileInput = document.getElementById('icsFileInput');
-            const gcalApiKeyInput = document.getElementById('gcalApiKey');
-            const gcalIdInput = document.getElementById('gcalId');
-            const syncGoogleCalBtn = document.getElementById('syncGoogleCalBtn');
             const balloonsContainer = document.getElementById('balloonsContainer');
-
-            // --- Birthday Calendar Sync Engine ---
-            function getTodayMonthDay() {
-                const now = new Date();
-                const mm = String(now.getMonth() + 1).padStart(2, '0');
-                const dd = String(now.getDate()).padStart(2, '0');
-                return `${mm}-${dd}`;
-            }
-
-            function normalizeMonthDay(dateStr) {
-                if (!dateStr) return '';
-                const parts = dateStr.split('-');
-                if (parts.length === 3) {
-                    return `${parts[1].padStart(2, '0')}-${parts[2].padStart(2, '0')}`;
-                }
-                return '';
-            }
-
-            function formatMonthDayLabel(mmdd) {
-                const [mm, dd] = mmdd.split('-').map(Number);
-                const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-                if (!mm || !dd || mm < 1 || mm > 12) return mmdd;
-                return `${months[mm - 1]} ${dd}`;
-            }
-
-            function loadBirthdays() {
-                try {
-                    const raw = localStorage.getItem(STORAGE_KEY);
-                    if (raw) {
-                        const parsed = JSON.parse(raw);
-                        if (Array.isArray(parsed)) return parsed;
-                    }
-                } catch (_) { }
-                return [{ id: 'default-NAME', name: DEFAULT_HONOREE, mmdd: '12-08', source: 'Default' }];
-            }
-
-            function saveBirthdays(list) {
-                localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
-            }
-
-            function applyActiveBirthday() {
-                const birthdays = loadBirthdays();
-                const todayKey = getTodayMonthDay();
-                const matches = birthdays.filter(item => item.mmdd === todayKey);
-
-                let activeName = DEFAULT_HONOREE;
-                let badgeText = 'Special Day Celebration';
-                let statusText = `Active honoree: ${DEFAULT_HONOREE} (No birthday matched ${formatMonthDayLabel(todayKey)})`;
-
-                if (matches.length > 0) {
-                    activeName = matches.map(m => m.name).join(' & ');
-                    badgeText = `Calendar Match • ${formatMonthDayLabel(todayKey)}`;
-                    statusText = `Synced for today (${formatMonthDayLabel(todayKey)}): ${activeName}`;
-                }
-
-                if (specialNameEl) specialNameEl.textContent = activeName;
-                if (modalNameEl) modalNameEl.textContent = activeName;
-                if (birthdaySourceBadge) birthdaySourceBadge.textContent = badgeText;
-                if (calendarSyncStatus) {
-                    calendarSyncStatus.innerHTML = `Active honoree: <span class="text-white font-semibold">${activeName}</span> • ${statusText}`;
-                }
-
-                renderBirthdayList(birthdays, todayKey);
-            }
-
-            function renderBirthdayList(birthdays, todayKey) {
-                if (!birthdayListEl) return;
-                birthdayListEl.innerHTML = '';
-
-                if (birthdays.length === 0) {
-                    birthdayListEl.innerHTML = `<li class="text-xs text-gray-500 py-2">No birthdays saved yet. Add one above or import an .ics file.</li>`;
-                    return;
-                }
-
-                birthdays.forEach(item => {
-                    const isToday = item.mmdd === todayKey;
-                    const li = document.createElement('li');
-                    li.className = `flex items-center justify-between gap-2 px-3 py-2 rounded-xl border text-xs sm:text-sm ${isToday
-                        ? 'bg-pink-500/15 border-pink-400/50 text-white'
-                        : 'bg-white/5 border-white/10 text-gray-200'
-                        }`;
-                    li.innerHTML = `
-                        <div class="truncate">
-                            <span class="font-bold">${item.name}</span>
-                            <span class="text-gray-400 text-xs ml-2">${formatMonthDayLabel(item.mmdd)}</span>
-                            ${isToday ? '<span class="ml-2 px-2 py-0.5 rounded-full bg-pink-500/30 text-pink-200 text-[10px] font-semibold">Today!</span>' : ''}
-                        </div>
-                        <button type="button" data-id="${item.id}" class="delete-bday-btn text-gray-400 hover:text-pink-400 px-1.5 py-0.5 transition-colors" aria-label="Remove birthday">
-                            <i class="fa-solid fa-trash-can text-xs"></i>
-                        </button>
-                    `;
-                    birthdayListEl.appendChild(li);
-                });
-
-                birthdayListEl.querySelectorAll('.delete-bday-btn').forEach(btn => {
-                    btn.addEventListener('click', () => {
-                        const id = btn.getAttribute('data-id');
-                        const updated = loadBirthdays().filter(b => b.id !== id);
-                        saveBirthdays(updated);
-                        applyActiveBirthday();
-                    });
-                });
-            }
-
-            addBirthdayForm?.addEventListener('submit', (e) => {
-                e.preventDefault();
-                const name = bdayPersonName.value.trim();
-                const mmdd = normalizeMonthDay(bdayDateInput.value);
-                if (!name || !mmdd) return;
-
-                const list = loadBirthdays();
-                list.push({
-                    id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
-                    name,
-                    mmdd,
-                    source: 'Manual'
-                });
-                saveBirthdays(list);
-                bdayPersonName.value = '';
-                bdayDateInput.value = '';
-                applyActiveBirthday();
-                playPopSound();
-            });
-
-            resetDefaultBdaysBtn?.addEventListener('click', () => {
-                localStorage.removeItem(STORAGE_KEY);
-                applyActiveBirthday();
-            });
-
-            icsFileInput?.addEventListener('change', (e) => {
-                const file = e.target.files?.[0];
-                if (!file) return;
-                const reader = new FileReader();
-                reader.onload = () => {
-                    const text = String(reader.result || '');
-                    const blocks = text.split('BEGIN:VEVENT').slice(1);
-                    const existing = loadBirthdays();
-                    let addedCount = 0;
-
-                    blocks.forEach(block => {
-                        const summaryMatch = block.match(/SUMMARY:(.*)/i);
-                        const dtMatch = block.match(/DTSTART(?:;[^:]+)?:(\d{4})(\d{2})(\d{2})/i);
-                        if (!summaryMatch || !dtMatch) return;
-
-                        const rawSummary = summaryMatch[1].trim().replace(/\\,/g, ',');
-                        const mmdd = `${dtMatch[2]}-${dtMatch[3]}`;
-                        const cleanName = rawSummary.replace(/('s)?\s*birthday/i, '').trim() || rawSummary;
-
-                        const duplicate = existing.some(
-                            item => item.name.toLowerCase() === cleanName.toLowerCase() && item.mmdd === mmdd
-                        );
-                        if (!duplicate) {
-                            existing.push({
-                                id: `ics-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
-                                name: cleanName,
-                                mmdd,
-                                source: 'ICS'
-                            });
-                            addedCount++;
-                        }
-                    });
-
-                    saveBirthdays(existing);
-                    applyActiveBirthday();
-                    calendarSyncStatus.textContent = `Imported ${addedCount} birthday event(s) from ${file.name}.`;
-                };
-                reader.readAsText(file);
-            });
-
-            const savedGcal = JSON.parse(localStorage.getItem(GCAL_CONFIG_KEY) || '{}');
-            if (savedGcal.apiKey && gcalApiKeyInput) gcalApiKeyInput.value = savedGcal.apiKey;
-            if (savedGcal.calendarId && gcalIdInput) gcalIdInput.value = savedGcal.calendarId;
-
-            syncGoogleCalBtn?.addEventListener('click', async () => {
-                const apiKey = gcalApiKeyInput?.value.trim();
-                const calendarId = gcalIdInput?.value.trim();
-                if (!apiKey || !calendarId) {
-                    calendarSyncStatus.textContent = 'Enter both a Google Calendar API Key and Calendar ID, or import an .ics file.';
-                    return;
-                }
-
-                localStorage.setItem(GCAL_CONFIG_KEY, JSON.stringify({ apiKey, calendarId }));
-                calendarSyncStatus.textContent = 'Syncing with Google Calendar...';
-
-                try {
-                    const url = `https://www.googleapis.com/calendar/v3/calendars/${encodeURIComponent(calendarId)}/events?q=birthday&singleEvents=true&maxResults=250&key=${encodeURIComponent(apiKey)}`;
-                    const res = await fetch(url);
-                    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-                    const data = await res.json();
-                    const events = Array.isArray(data.items) ? data.items : [];
-                    const existing = loadBirthdays();
-                    let added = 0;
-
-                    events.forEach(ev => {
-                        const startRaw = ev.start?.date || ev.start?.dateTime || '';
-                        const datePart = startRaw.slice(0, 10);
-                        const mmdd = normalizeMonthDay(datePart);
-                        const summary = (ev.summary || '').trim();
-                        if (!summary || !mmdd) return;
-
-                        const cleanName = summary.replace(/('s)?\s*birthday/i, '').trim() || summary;
-                        const dup = existing.some(
-                            item => item.name.toLowerCase() === cleanName.toLowerCase() && item.mmdd === mmdd
-                        );
-                        if (!dup) {
-                            existing.push({
-                                id: `gcal-${ev.id || Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
-                                name: cleanName,
-                                mmdd,
-                                source: 'Google Calendar'
-                            });
-                            added++;
-                        }
-                    });
-
-                    saveBirthdays(existing);
-                    applyActiveBirthday();
-                    calendarSyncStatus.textContent = `Google Calendar sync complete (${added} new birthday event(s) added).`;
-                } catch (err) {
-                    calendarSyncStatus.textContent = `Google Calendar sync failed (${err.message}). You can also import an .ics file.`;
-                }
-            });
-
-            applyActiveBirthday();
 
             // --- Kinetic Title ---
             const fullTitleText = "Happy Birthday!";
@@ -1297,151 +1025,205 @@
             setTimeout(triggerMassiveConfetti, 600);
         });
     </script>
+
     <script type="module">
-  import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
-  import { getAnalytics } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-analytics.js";
-  import {
-    getFirestore,
-    collection,
-    query,
-    where,
-    getDocs,
-    addDoc,
-    deleteDoc,
-    doc
-  } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+        import { getAnalytics, isSupported } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-analytics.js";
+        import {
+            getFirestore,
+            collection,
+            getDocs,
+            addDoc,
+            deleteDoc,
+            doc
+        } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 
-  const firebaseConfig = {
-    apiKey: "AIzaSyDXHT93N1SKCw_LF7oqWlfkX8pb8d06f4k",
-    authDomain: "celebr8-b359b.firebaseapp.com",
-    projectId: "celebr8-b359b",
-    storageBucket: "celebr8-b359b.firebasestorage.app",
-    messagingSenderId: "710044452182",
-    appId: "1:710044452182:web:cb1205d8b428f5009a82f7",
-    measurementId: "G-E5RHK9P8DM"
-  };
+        const firebaseConfig = {
+            apiKey: "AIzaSyDXHT93N1SKCw_LF7oqWlfkX8pb8d06f4k",
+            authDomain: "celebr8-b359b.firebaseapp.com",
+            projectId: "celebr8-b359b",
+            storageBucket: "celebr8-b359b.firebasestorage.app",
+            messagingSenderId: "710044452182",
+            appId: "1:710044452182:web:cb1205d8b428f5009a82f7",
+            measurementId: "G-E5RHK9P8DM"
+        };
 
-  const app = initializeApp(firebaseConfig);
-  const analytics = getAnalytics(app);
-  const db = getFirestore(app);
+        const app = initializeApp(firebaseConfig);
+        isSupported().then((supported) => {
+            if (supported && location.protocol.startsWith("http")) {
+                getAnalytics(app);
+            }
+        }).catch(() => {});
 
-  const addBirthdayForm = document.getElementById("addBirthdayForm");
-  const bdayPersonName = document.getElementById("bdayPersonName");
-  const bdayDateInput = document.getElementById("bdayDateInput");
-  const birthdayListEl = document.getElementById("birthdayList");
-  const statusEl = document.getElementById("calendarSyncStatus");
+        const db = getFirestore(app);
 
-  function getTodayMonthDay() {
-    const now = new Date();
-    const mm = String(now.getMonth() + 1).padStart(2, "0");
-    const dd = String(now.getDate()).padStart(2, "0");
-    return `${mm}-${dd}`;
-  }
+        const addBirthdayForm = document.getElementById("addBirthdayForm");
+        const bdayPersonName = document.getElementById("bdayPersonName");
+        const bdayDateInput = document.getElementById("bdayDateInput");
+        const birthdayListEl = document.getElementById("birthdayList");
+        const statusEl = document.getElementById("calendarSyncStatus");
 
-  function formatMonthDayLabel(mmdd) {
-    const [mm, dd] = String(mmdd).split("-").map(Number);
-    const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-    if (!mm || !dd || mm < 1 || mm > 12) return mmdd;
-    return `${months[mm - 1]} ${dd}`;
-  }
+        function normalizeMmdd(raw) {
+            const cleaned = String(raw || "").trim();
+            const match = cleaned.match(/^(\d{1,2})[-/](\d{1,2})$/);
+            if (!match) return "";
+            const mm = Number(match[1]);
+            const dd = Number(match[2]);
+            if (mm < 1 || mm > 12 || dd < 1 || dd > 31) return "";
+            return `${String(mm).padStart(2, "0")}-${String(dd).padStart(2, "0")}`;
+        }
 
-  async function syncBirthdaysFromFirestore() {
-    const todayKey = getTodayMonthDay(); // "12-08"
-    const allSnap = await getDocs(collection(db, "birthdays"));
+        function formatMonthDayLabel(mmdd) {
+            const normalized = normalizeMmdd(mmdd);
+            if (!normalized) return mmdd;
+            const [mm, dd] = normalized.split("-").map(Number);
+            const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+            return `${months[mm - 1]} ${dd}`;
+        }
 
-    const allItems = [];
-    const todayNames = [];
+        // Returns days from today (0 = today, 1 = tomorrow, up to 365 for next year's occurrence)
+        function getDaysUntilBirthday(mmdd) {
+            const normalized = normalizeMmdd(mmdd);
+            if (!normalized) return Infinity;
 
-    allSnap.forEach((docSnap) => {
-      const data = docSnap.data();
-      if (!data || !data.name || !data.mmdd) return;
-      const item = {
-        id: docSnap.id,
-        name: String(data.name).trim(),
-        mmdd: String(data.mmdd).trim()
-      };
-      allItems.push(item);
-      if (item.mmdd === todayKey) {
-        todayNames.push(item.name);
-      }
-    });
+            const [mm, dd] = normalized.split("-").map(Number);
+            const now = new Date();
+            const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+            let candidate = new Date(now.getFullYear(), mm - 1, dd);
 
-    const specialNameEl = document.getElementById("specialName");
-    const modalNameEl = document.getElementById("modalName");
-    const badgeEl = document.getElementById("birthdaySourceBadge");
+            if (candidate < startOfToday) {
+                candidate = new Date(now.getFullYear() + 1, mm - 1, dd);
+            }
 
-    if (todayNames.length > 0) {
-      const displayName = todayNames.join(" & ");
-      if (specialNameEl) specialNameEl.textContent = displayName;
-      if (modalNameEl) modalNameEl.textContent = displayName;
-      if (badgeEl) badgeEl.textContent = `Firebase Sync • ${formatMonthDayLabel(todayKey)}`;
-      if (statusEl) {
-        statusEl.innerHTML = `Active honoree: <span class="text-white font-semibold">${displayName}</span> • Synced from Firestore (${formatMonthDayLabel(todayKey)})`;
-      }
-    } else if (statusEl) {
-      statusEl.innerHTML = `Active honoree: <span class="text-white font-semibold">NAME</span> • No Firestore match for ${formatMonthDayLabel(todayKey)}`;
-    }
+            const msPerDay = 1000 * 60 * 60 * 24;
+            return Math.round((candidate - startOfToday) / msPerDay);
+        }
 
-    if (birthdayListEl) {
-      birthdayListEl.innerHTML = allItems.length === 0
-        ? `<li class="text-xs text-gray-500 py-2">No birthdays in Firestore yet. Add one above.</li>`
-        : allItems.map((item) => {
-            const isToday = item.mmdd === todayKey;
-            return `
-              <li class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl border text-xs sm:text-sm ${
-                isToday ? "bg-pink-500/15 border-pink-400/50 text-white" : "bg-white/5 border-white/10 text-gray-200"
-              }">
-                <div class="truncate">
-                  <span class="font-bold">${item.name}</span>
-                  <span class="text-gray-400 text-xs ml-2">${formatMonthDayLabel(item.mmdd)}</span>
-                  ${isToday ? '<span class="ml-2 px-2 py-0.5 rounded-full bg-pink-500/30 text-pink-200 text-[10px] font-semibold">Today!</span>' : ""}
-                </div>
-                <button type="button" data-firestore-id="${item.id}" class="delete-firestore-btn text-gray-400 hover:text-pink-400 px-1.5 py-0.5 transition-colors" aria-label="Delete birthday">
-                  <i class="fa-solid fa-trash-can text-xs"></i>
-                </button>
-              </li>
-            `;
-          }).join("");
+        async function syncBirthdaysFromFirestore() {
+            const snapshot = await getDocs(collection(db, "birthdays"));
 
-      birthdayListEl.querySelectorAll(".delete-firestore-btn").forEach((btn) => {
-        btn.addEventListener("click", async () => {
-          const docId = btn.getAttribute("data-firestore-id");
-          if (!docId) return;
-          await deleteDoc(doc(db, "birthdays", docId));
-          await syncBirthdaysFromFirestore();
+            const items = [];
+            snapshot.forEach((docSnap) => {
+                const data = docSnap.data();
+                if (!data || !data.name) return;
+                const mmdd = normalizeMmdd(data.mmdd);
+                if (!mmdd) return;
+
+                items.push({
+                    id: docSnap.id,
+                    name: String(data.name).trim(),
+                    mmdd,
+                    daysUntil: getDaysUntilBirthday(mmdd)
+                });
+            });
+
+            // Sort nearest upcoming birthday first
+            items.sort((a, b) => a.daysUntil - b.daysUntil);
+
+            const specialNameEl = document.getElementById("specialName");
+            const modalNameEl = document.getElementById("modalName");
+            const badgeEl = document.getElementById("birthdaySourceBadge");
+
+            if (items.length > 0) {
+                const nearestDays = items[0].daysUntil;
+                const featuredGroup = items.filter((item) => item.daysUntil === nearestDays);
+                const displayName = featuredGroup.map((item) => item.name).join(" & ");
+
+                if (specialNameEl) specialNameEl.textContent = displayName;
+                if (modalNameEl) modalNameEl.textContent = displayName;
+
+                if (nearestDays === 0) {
+                    if (badgeEl) badgeEl.textContent = `Birthday Today • ${formatMonthDayLabel(items[0].mmdd)}`;
+                    if (statusEl) {
+                        statusEl.innerHTML = `Active honoree: <span class="text-white font-semibold">${displayName}</span> • Birthday is today (${formatMonthDayLabel(items[0].mmdd)})`;
+                    }
+                } else {
+                    const dayLabel = nearestDays === 1 ? "in 1 day" : `in ${nearestDays} days`;
+                    if (badgeEl) badgeEl.textContent = `Nearest Birthday ${dayLabel} • ${formatMonthDayLabel(items[0].mmdd)}`;
+                    if (statusEl) {
+                        statusEl.innerHTML = `Nearest birthday: <span class="text-white font-semibold">${displayName}</span> (${formatMonthDayLabel(items[0].mmdd)}, ${dayLabel})`;
+                    }
+                }
+            } else {
+                if (specialNameEl) specialNameEl.textContent = "NAME";
+                if (modalNameEl) modalNameEl.textContent = "NAME";
+                if (badgeEl) badgeEl.textContent = "Special Day Celebration";
+                if (statusEl) {
+                    statusEl.innerHTML = `Active honoree: <span class="text-white font-semibold">NAME</span> • No valid birthdays in Firestore`;
+                }
+            }
+
+            if (birthdayListEl) {
+                birthdayListEl.innerHTML = items.length === 0
+                    ? `<li class="text-xs text-gray-500 py-2">No birthdays in Firestore yet. Add one above.</li>`
+                    : items.map((item, idx) => {
+                        const isNearest = idx === 0;
+                        const tagText = item.daysUntil === 0
+                            ? "Today!"
+                            : item.daysUntil === 1
+                                ? "In 1d"
+                                : `In ${item.daysUntil}d`;
+
+                        return `
+                            <li class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl border text-xs sm:text-sm ${
+                                isNearest
+                                    ? "bg-pink-500/15 border-pink-400/50 text-white"
+                                    : "bg-white/5 border-white/10 text-gray-200"
+                            }">
+                                <div class="truncate">
+                                    <span class="font-bold">${item.name}</span>
+                                    <span class="text-gray-400 text-xs ml-2">${formatMonthDayLabel(item.mmdd)}</span>
+                                    <span class="ml-2 px-2 py-0.5 rounded-full ${
+                                        isNearest ? "bg-pink-500/30 text-pink-200" : "bg-white/10 text-cyan-200"
+                                    } text-[10px] font-semibold">${tagText}</span>
+                                </div>
+                                <button type="button" data-firestore-id="${item.id}" class="delete-firestore-btn text-gray-400 hover:text-pink-400 px-1.5 py-0.5 transition-colors" aria-label="Delete birthday">
+                                    <i class="fa-solid fa-trash-can text-xs"></i>
+                                </button>
+                            </li>
+                        `;
+                    }).join("");
+
+                birthdayListEl.querySelectorAll(".delete-firestore-btn").forEach((btn) => {
+                    btn.addEventListener("click", async () => {
+                        const docId = btn.getAttribute("data-firestore-id");
+                        if (!docId) return;
+                        await deleteDoc(doc(db, "birthdays", docId));
+                        await syncBirthdaysFromFirestore();
+                    });
+                });
+            }
+        }
+
+        addBirthdayForm?.addEventListener("submit", async (e) => {
+            e.preventDefault();
+            const name = bdayPersonName?.value.trim();
+            const dateVal = bdayDateInput?.value || "";
+            const parts = dateVal.split("-");
+            if (!name || parts.length !== 3) return;
+
+            const mmdd = normalizeMmdd(`${parts[1]}-${parts[2]}`);
+            if (!mmdd) return;
+
+            try {
+                await addDoc(collection(db, "birthdays"), {
+                    name,
+                    mmdd,
+                    source: "manual"
+                });
+                bdayPersonName.value = "";
+                bdayDateInput.value = "";
+                await syncBirthdaysFromFirestore();
+            } catch (err) {
+                console.error("Failed to save birthday to Firestore:", err);
+                if (statusEl) statusEl.textContent = `Firestore save failed: ${err.message}`;
+            }
         });
-      });
-    }
-  }
 
-  addBirthdayForm?.addEventListener("submit", async (e) => {
-    e.preventDefault();
-    const name = bdayPersonName?.value.trim();
-    const dateVal = bdayDateInput?.value || "";
-    const parts = dateVal.split("-");
-    if (!name || parts.length !== 3) return;
-
-    const mmdd = `${parts[1].padStart(2, "0")}-${parts[2].padStart(2, "0")}`;
-
-    try {
-      await addDoc(collection(db, "birthdays"), {
-        name,
-        mmdd,
-        source: "manual"
-      });
-      bdayPersonName.value = "";
-      bdayDateInput.value = "";
-      await syncBirthdaysFromFirestore();
-    } catch (err) {
-      console.error("Failed to save birthday to Firestore:", err);
-      if (statusEl) statusEl.textContent = `Firestore save failed: ${err.message}`;
-    }
-  });
-
-  syncBirthdaysFromFirestore().catch((err) => {
-    console.error("Firestore sync error:", err);
-  });
-</script>
+        syncBirthdaysFromFirestore().catch((err) => {
+            console.error("Firestore sync error:", err);
+        });
+    </script>
 </body>
 
 </html>
