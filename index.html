@@ -484,7 +484,7 @@
                 <span class="text-gray-300 text-xs sm:text-base md:text-lg font-light">Wishing the happiest day
                     to</span>
                 <div class="name-glow-container">
-                    <span id="specialName" class="special-name-text">NAME</span>
+                    <span id="specialName" class="special-name-text"></span>
                     <i class="fa-solid fa-sparkles text-cyan-300 text-xs sm:text-sm"></i>
                 </div>
             </div>
@@ -538,7 +538,7 @@
             <div
                 class="space-y-2 sm:space-y-4 text-gray-100 leading-relaxed text-xs sm:text-base font-light text-left bg-white/5 p-3.5 sm:p-5 rounded-xl border border-white/10 overflow-y-auto max-h-[45vh]">
                 <p class="text-xs sm:text-lg">Dear <span id="modalName"
-                        class="font-black text-pink-400 tracking-wide">NAME</span>,</p>
+                        class="font-black text-pink-400 tracking-wide"></span>,</p>
                 <p class="text-gray-200">
                     On this beautiful day, may all your dreams, ambitions, and big aspirations come to life.
                     You bring so much bright light, warmth, and laughter into the lives of everyone around you!
@@ -577,7 +577,7 @@
                 </span>
                 <h3 class="text-xl sm:text-2xl font-extrabold text-white">Calendar Birthday Sync</h3>
                 <p id="calendarSyncStatus" class="text-xs sm:text-sm text-gray-400 mt-1">
-                    Active honoree: <span class="text-white font-semibold">NAME</span> (Default fallback)
+                    Active honoree: <span class="text-white font-semibold"></span> (Default fallback)
                 </p>
             </div>
 
@@ -1145,11 +1145,11 @@
                     }
                 }
             } else {
-                if (specialNameEl) specialNameEl.textContent = "NAME";
-                if (modalNameEl) modalNameEl.textContent = "NAME";
+                if (specialNameEl) specialNameEl.textContent = "";
+                if (modalNameEl) modalNameEl.textContent = "";
                 if (badgeEl) badgeEl.textContent = "Special Day Celebration";
                 if (statusEl) {
-                    statusEl.innerHTML = `Active honoree: <span class="text-white font-semibold">NAME</span> • No valid birthdays in Firestore`;
+                    statusEl.innerHTML = `Active honoree: <span class="text-white font-semibold"></span> • No valid birthdays in Firestore`;
                 }
             }
 
