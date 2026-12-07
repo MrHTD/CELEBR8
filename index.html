@@ -423,14 +423,14 @@
                 <span id="audioStatus">Music OFF</span>
             </button>
 
-            <button id="adminAuthBtn" title="Admin Sign In"
-                class="hidden px-3 py-2 sm:px-4 sm:py-2.5 rounded-2xl glass-card hover:bg-white/10 text-white flex items-center gap-1.5 sm:gap-2 text-xs sm:text-sm font-semibold transition-all">
+            <button id="adminAuthBtn" title="Admin Sign In" style="display: none;"
+                class="hidden px-3 py-2 sm:px-4 sm:py-2.5 rounded-2xl glass-card hover:bg-white/10 text-white items-center gap-1.5 sm:gap-2 text-xs sm:text-sm font-semibold transition-all">
                 <i class="fa-solid fa-lock text-pink-400"></i>
                 <span id="adminAuthLabel">Admin Login</span>
             </button>
 
-            <button id="openCalendarBtn" title="Sync Birthdays from Calendar"
-                class="hidden px-3 py-2 sm:px-4 sm:py-2.5 rounded-2xl glass-card hover:bg-white/10 text-white flex items-center gap-1.5 sm:gap-2 text-xs sm:text-sm font-semibold transition-all">
+            <button id="openCalendarBtn" title="Sync Birthdays from Calendar" style="display: none;"
+                class="hidden px-3 py-2 sm:px-4 sm:py-2.5 rounded-2xl glass-card hover:bg-white/10 text-white items-center gap-1.5 sm:gap-2 text-xs sm:text-sm font-semibold transition-all">
                 <i class="fa-regular fa-calendar-check text-cyan-300"></i>
                 <span>Calendar Sync</span>
             </button>
@@ -603,8 +603,7 @@
             <!-- Saved Birthdays List -->
             <div>
                 <div class="flex items-center justify-between mb-2">
-                    <span class="text-xs font-semibold uppercase tracking-wider text-gray-400">Tracked Birthdays (Sorted
-                        by Nearest)</span>
+                    <span class="text-xs font-semibold uppercase tracking-wider text-gray-400">Tracked Birthdays (Sorted by Nearest)</span>
                 </div>
                 <ul id="birthdayList" class="space-y-2 max-h-52 overflow-y-auto pr-1"></ul>
             </div>
@@ -1047,7 +1046,8 @@
         import {
             getAuth,
             GoogleAuthProvider,
-            signInWithPopup,
+            signInWithRedirect,
+            getRedirectResult,
             signOut,
             onAuthStateChanged
         } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
@@ -1069,11 +1069,12 @@
             if (supported && location.protocol.startsWith("http")) {
                 getAnalytics(app);
             }
-        }).catch(() => { });
+        }).catch(() => {});
 
         const db = getFirestore(app);
         const auth = getAuth(app);
         const provider = new GoogleAuthProvider();
+        provider.setCustomParameters({ prompt: "select_account" });
 
         const adminAuthBtn = document.getElementById("adminAuthBtn");
         const adminAuthLabel = document.getElementById("adminAuthLabel");
@@ -1085,50 +1086,50 @@
         const statusEl = document.getElementById("calendarSyncStatus");
 
         const hasAdminQuery = new URLSearchParams(window.location.search).get("admin") === "1";
-        if (hasAdminQuery && adminAuthBtn) {
-            adminAuthBtn.classList.remove("hidden");
+
+        function setButtonVisibility(el, visible) {
+            if (!el) return;
+            if (visible) {
+                el.classList.remove("hidden");
+                el.style.display = "flex";
+            } else {
+                el.classList.add("hidden");
+                el.style.display = "none";
+            }
         }
+
+        if (hasAdminQuery) {
+            setButtonVisibility(adminAuthBtn, true);
+        }
+
+        getRedirectResult(auth).catch((err) => {
+            console.error("Admin redirect sign-in failed:", err);
+        });
 
         adminAuthBtn?.addEventListener("click", async () => {
             if (auth.currentUser) {
                 await signOut(auth);
             } else {
-                try {
-                    await signInWithPopup(auth, provider);
-                } catch (err) {
-                    console.error("Admin sign-in failed:", err);
-                }
+                await signInWithRedirect(auth, provider);
             }
         });
 
         onAuthStateChanged(auth, (user) => {
-            console.log("Auth user email:", user?.email, "| Expected:", ADMIN_EMAIL);
             const isOwner = Boolean(
                 user &&
                 user.email &&
+                ADMIN_EMAIL !== "YOUR_GOOGLE_EMAIL@gmail.com" &&
                 user.email.trim().toLowerCase() === ADMIN_EMAIL.trim().toLowerCase()
             );
 
             if (isOwner) {
-                if (openCalendarBtn) {
-                    openCalendarBtn.classList.remove("hidden");
-                    openCalendarBtn.style.display = "flex";
-                }
-                if (adminAuthBtn) {
-                    adminAuthBtn.classList.remove("hidden");
-                    adminAuthBtn.style.display = "flex";
-                }
+                setButtonVisibility(openCalendarBtn, true);
+                setButtonVisibility(adminAuthBtn, true);
                 if (adminAuthLabel) adminAuthLabel.textContent = "Sign Out";
             } else {
-                if (openCalendarBtn) {
-                    openCalendarBtn.classList.add("hidden");
-                    openCalendarBtn.style.display = "none";
-                }
+                setButtonVisibility(openCalendarBtn, false);
                 if (adminAuthLabel) adminAuthLabel.textContent = "Admin Login";
-                if (!hasAdminQuery && adminAuthBtn) {
-                    adminAuthBtn.classList.add("hidden");
-                    adminAuthBtn.style.display = "none";
-                }
+                setButtonVisibility(adminAuthBtn, hasAdminQuery);
             }
         });
 
@@ -1232,15 +1233,17 @@
                                 : `In ${item.daysUntil}d`;
 
                         return `
-                            <li class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl border text-xs sm:text-sm ${isNearest
-                                ? "bg-pink-500/15 border-pink-400/50 text-white"
-                                : "bg-white/5 border-white/10 text-gray-200"
+                            <li class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl border text-xs sm:text-sm ${
+                                isNearest
+                                    ? "bg-pink-500/15 border-pink-400/50 text-white"
+                                    : "bg-white/5 border-white/10 text-gray-200"
                             }">
                                 <div class="truncate">
                                     <span class="font-bold">${item.name}</span>
                                     <span class="text-gray-400 text-xs ml-2">${formatMonthDayLabel(item.mmdd)}</span>
-                                    <span class="ml-2 px-2 py-0.5 rounded-full ${isNearest ? "bg-pink-500/30 text-pink-200" : "bg-white/10 text-cyan-200"
-                            } text-[10px] font-semibold">${tagText}</span>
+                                    <span class="ml-2 px-2 py-0.5 rounded-full ${
+                                        isNearest ? "bg-pink-500/30 text-pink-200" : "bg-white/10 text-cyan-200"
+                                    } text-[10px] font-semibold">${tagText}</span>
                                 </div>
                                 <button type="button" data-firestore-id="${item.id}" class="delete-firestore-btn text-gray-400 hover:text-pink-400 px-1.5 py-0.5 transition-colors" aria-label="Delete birthday">
                                     <i class="fa-solid fa-trash-can text-xs"></i>
