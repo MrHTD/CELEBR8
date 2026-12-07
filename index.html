@@ -437,6 +437,7 @@
         </div>
     </header>
 
+
     <!-- Main Hero -->
     <main
         class="w-full max-w-4xl mx-auto px-3 sm:px-4 py-6 sm:py-12 flex flex-col items-center justify-center text-center z-20 flex-1">
@@ -484,7 +485,7 @@
                 <span class="text-gray-300 text-xs sm:text-base md:text-lg font-light">Wishing the happiest day
                     to</span>
                 <div class="name-glow-container">
-                    <span id="specialName" class="special-name-text">Abish</span>
+                    <span id="specialName" class="special-name-text">NAME</span>
                     <i class="fa-solid fa-sparkles text-cyan-300 text-xs sm:text-sm"></i>
                 </div>
             </div>
@@ -538,7 +539,7 @@
             <div
                 class="space-y-2 sm:space-y-4 text-gray-100 leading-relaxed text-xs sm:text-base font-light text-left bg-white/5 p-3.5 sm:p-5 rounded-xl border border-white/10 overflow-y-auto max-h-[45vh]">
                 <p class="text-xs sm:text-lg">Dear <span id="modalName"
-                        class="font-black text-pink-400 tracking-wide">Abish</span>,</p>
+                        class="font-black text-pink-400 tracking-wide">NAME</span>,</p>
                 <p class="text-gray-200">
                     On this beautiful day, may all your dreams, ambitions, and big aspirations come to life.
                     You bring so much bright light, warmth, and laughter into the lives of everyone around you!
@@ -577,7 +578,7 @@
                 </span>
                 <h3 class="text-xl sm:text-2xl font-extrabold text-white">Calendar Birthday Sync</h3>
                 <p id="calendarSyncStatus" class="text-xs sm:text-sm text-gray-400 mt-1">
-                    Active honoree: <span class="text-white font-semibold">Abish</span> (Default fallback)
+                    Active honoree: <span class="text-white font-semibold">NAME</span> (Default fallback)
                 </p>
             </div>
 
@@ -638,7 +639,7 @@
         document.addEventListener('DOMContentLoaded', () => {
             const STORAGE_KEY = 'celebr8_birthdays_v1';
             const GCAL_CONFIG_KEY = 'celebr8_gcal_config_v1';
-            const DEFAULT_HONOREE = 'Abish';
+            const DEFAULT_HONOREE = 'NAME';
 
             const animatedTitle = document.getElementById('animatedTitle');
             const specialNameEl = document.getElementById('specialName');
@@ -703,7 +704,7 @@
                         if (Array.isArray(parsed)) return parsed;
                     }
                 } catch (_) { }
-                return [{ id: 'default-abish', name: DEFAULT_HONOREE, mmdd: '12-08', source: 'Default' }];
+                return [{ id: 'default-NAME', name: DEFAULT_HONOREE, mmdd: '12-08', source: 'Default' }];
             }
 
             function saveBirthdays(list) {
@@ -1378,7 +1379,7 @@
         statusEl.innerHTML = `Active honoree: <span class="text-white font-semibold">${displayName}</span> • Synced from Firestore (${formatMonthDayLabel(todayKey)})`;
       }
     } else if (statusEl) {
-      statusEl.innerHTML = `Active honoree: <span class="text-white font-semibold">Abish</span> • No Firestore match for ${formatMonthDayLabel(todayKey)}`;
+      statusEl.innerHTML = `Active honoree: <span class="text-white font-semibold">NAME</span> • No Firestore match for ${formatMonthDayLabel(todayKey)}`;
     }
 
     if (birthdayListEl) {
