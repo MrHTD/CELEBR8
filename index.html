@@ -423,8 +423,14 @@
                 <span id="audioStatus">Music OFF</span>
             </button>
 
+            <button id="adminAuthBtn" title="Admin Sign In"
+                class="hidden px-3 py-2 sm:px-4 sm:py-2.5 rounded-2xl glass-card hover:bg-white/10 text-white flex items-center gap-1.5 sm:gap-2 text-xs sm:text-sm font-semibold transition-all">
+                <i class="fa-solid fa-lock text-pink-400"></i>
+                <span id="adminAuthLabel">Admin Login</span>
+            </button>
+
             <button id="openCalendarBtn" title="Sync Birthdays from Calendar"
-                class="px-3 py-2 sm:px-4 sm:py-2.5 rounded-2xl glass-card hover:bg-white/10 text-white flex items-center gap-1.5 sm:gap-2 text-xs sm:text-sm font-semibold transition-all">
+                class="hidden px-3 py-2 sm:px-4 sm:py-2.5 rounded-2xl glass-card hover:bg-white/10 text-white flex items-center gap-1.5 sm:gap-2 text-xs sm:text-sm font-semibold transition-all">
                 <i class="fa-regular fa-calendar-check text-cyan-300"></i>
                 <span>Calendar Sync</span>
             </button>
@@ -484,7 +490,7 @@
                 <span class="text-gray-300 text-xs sm:text-base md:text-lg font-light">Wishing the happiest day
                     to</span>
                 <div class="name-glow-container">
-                    <span id="specialName" class="special-name-text"></span>
+                    <span id="specialName" class="special-name-text">NAME</span>
                     <i class="fa-solid fa-sparkles text-cyan-300 text-xs sm:text-sm"></i>
                 </div>
             </div>
@@ -538,7 +544,7 @@
             <div
                 class="space-y-2 sm:space-y-4 text-gray-100 leading-relaxed text-xs sm:text-base font-light text-left bg-white/5 p-3.5 sm:p-5 rounded-xl border border-white/10 overflow-y-auto max-h-[45vh]">
                 <p class="text-xs sm:text-lg">Dear <span id="modalName"
-                        class="font-black text-pink-400 tracking-wide"></span>,</p>
+                        class="font-black text-pink-400 tracking-wide">NAME</span>,</p>
                 <p class="text-gray-200">
                     On this beautiful day, may all your dreams, ambitions, and big aspirations come to life.
                     You bring so much bright light, warmth, and laughter into the lives of everyone around you!
@@ -577,7 +583,7 @@
                 </span>
                 <h3 class="text-xl sm:text-2xl font-extrabold text-white">Calendar Birthday Sync</h3>
                 <p id="calendarSyncStatus" class="text-xs sm:text-sm text-gray-400 mt-1">
-                    Active honoree: <span class="text-white font-semibold"></span> (Default fallback)
+                    Active honoree: <span class="text-white font-semibold">NAME</span> (Default fallback)
                 </p>
             </div>
 
@@ -1037,6 +1043,15 @@
             deleteDoc,
             doc
         } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+        import {
+            getAuth,
+            GoogleAuthProvider,
+            signInWithPopup,
+            signOut,
+            onAuthStateChanged
+        } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+
+        const ADMIN_EMAIL = "YOUR_GOOGLE_EMAIL@gmail.com";
 
         const firebaseConfig = {
             apiKey: "AIzaSyDXHT93N1SKCw_LF7oqWlfkX8pb8d06f4k",
@@ -1056,12 +1071,55 @@
         }).catch(() => {});
 
         const db = getFirestore(app);
+        const auth = getAuth(app);
+        const provider = new GoogleAuthProvider();
 
+        const adminAuthBtn = document.getElementById("adminAuthBtn");
+        const adminAuthLabel = document.getElementById("adminAuthLabel");
+        const openCalendarBtn = document.getElementById("openCalendarBtn");
         const addBirthdayForm = document.getElementById("addBirthdayForm");
         const bdayPersonName = document.getElementById("bdayPersonName");
         const bdayDateInput = document.getElementById("bdayDateInput");
         const birthdayListEl = document.getElementById("birthdayList");
         const statusEl = document.getElementById("calendarSyncStatus");
+
+        const hasAdminQuery = new URLSearchParams(window.location.search).get("admin") === "1";
+        if (hasAdminQuery && adminAuthBtn) {
+            adminAuthBtn.classList.remove("hidden");
+        }
+
+        adminAuthBtn?.addEventListener("click", async () => {
+            if (auth.currentUser) {
+                await signOut(auth);
+            } else {
+                try {
+                    await signInWithPopup(auth, provider);
+                } catch (err) {
+                    console.error("Admin sign-in failed:", err);
+                }
+            }
+        });
+
+        onAuthStateChanged(auth, (user) => {
+            const isOwner = Boolean(
+                user &&
+                user.email &&
+                ADMIN_EMAIL !== "YOUR_GOOGLE_EMAIL@gmail.com" &&
+                user.email.toLowerCase() === ADMIN_EMAIL.toLowerCase()
+            );
+
+            if (isOwner) {
+                openCalendarBtn?.classList.remove("hidden");
+                adminAuthBtn?.classList.remove("hidden");
+                if (adminAuthLabel) adminAuthLabel.textContent = "Sign Out";
+            } else {
+                openCalendarBtn?.classList.add("hidden");
+                if (adminAuthLabel) adminAuthLabel.textContent = "Admin Login";
+                if (!hasAdminQuery) {
+                    adminAuthBtn?.classList.add("hidden");
+                }
+            }
+        });
 
         function normalizeMmdd(raw) {
             const cleaned = String(raw || "").trim();
@@ -1081,7 +1139,6 @@
             return `${months[mm - 1]} ${dd}`;
         }
 
-        // Returns days from today (0 = today, 1 = tomorrow, up to 365 for next year's occurrence)
         function getDaysUntilBirthday(mmdd) {
             const normalized = normalizeMmdd(mmdd);
             if (!normalized) return Infinity;
@@ -1117,7 +1174,6 @@
                 });
             });
 
-            // Sort nearest upcoming birthday first
             items.sort((a, b) => a.daysUntil - b.daysUntil);
 
             const specialNameEl = document.getElementById("specialName");
@@ -1145,11 +1201,11 @@
                     }
                 }
             } else {
-                if (specialNameEl) specialNameEl.textContent = "";
-                if (modalNameEl) modalNameEl.textContent = "";
+                if (specialNameEl) specialNameEl.textContent = "NAME";
+                if (modalNameEl) modalNameEl.textContent = "NAME";
                 if (badgeEl) badgeEl.textContent = "Special Day Celebration";
                 if (statusEl) {
-                    statusEl.innerHTML = `Active honoree: <span class="text-white font-semibold"></span> • No valid birthdays in Firestore`;
+                    statusEl.innerHTML = `Active honoree: <span class="text-white font-semibold">NAME</span> • No valid birthdays in Firestore`;
                 }
             }
 
