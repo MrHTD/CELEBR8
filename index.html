@@ -603,7 +603,8 @@
             <!-- Saved Birthdays List -->
             <div>
                 <div class="flex items-center justify-between mb-2">
-                    <span class="text-xs font-semibold uppercase tracking-wider text-gray-400">Tracked Birthdays (Sorted by Nearest)</span>
+                    <span class="text-xs font-semibold uppercase tracking-wider text-gray-400">Tracked Birthdays (Sorted
+                        by Nearest)</span>
                 </div>
                 <ul id="birthdayList" class="space-y-2 max-h-52 overflow-y-auto pr-1"></ul>
             </div>
@@ -1068,7 +1069,7 @@
             if (supported && location.protocol.startsWith("http")) {
                 getAnalytics(app);
             }
-        }).catch(() => {});
+        }).catch(() => { });
 
         const db = getFirestore(app);
         const auth = getAuth(app);
@@ -1101,22 +1102,32 @@
         });
 
         onAuthStateChanged(auth, (user) => {
+            console.log("Auth user email:", user?.email, "| Expected:", ADMIN_EMAIL);
             const isOwner = Boolean(
                 user &&
                 user.email &&
-                ADMIN_EMAIL !== "YOUR_GOOGLE_EMAIL@gmail.com" &&
-                user.email.toLowerCase() === ADMIN_EMAIL.toLowerCase()
+                user.email.trim().toLowerCase() === ADMIN_EMAIL.trim().toLowerCase()
             );
 
             if (isOwner) {
-                openCalendarBtn?.classList.remove("hidden");
-                adminAuthBtn?.classList.remove("hidden");
+                if (openCalendarBtn) {
+                    openCalendarBtn.classList.remove("hidden");
+                    openCalendarBtn.style.display = "flex";
+                }
+                if (adminAuthBtn) {
+                    adminAuthBtn.classList.remove("hidden");
+                    adminAuthBtn.style.display = "flex";
+                }
                 if (adminAuthLabel) adminAuthLabel.textContent = "Sign Out";
             } else {
-                openCalendarBtn?.classList.add("hidden");
+                if (openCalendarBtn) {
+                    openCalendarBtn.classList.add("hidden");
+                    openCalendarBtn.style.display = "none";
+                }
                 if (adminAuthLabel) adminAuthLabel.textContent = "Admin Login";
-                if (!hasAdminQuery) {
-                    adminAuthBtn?.classList.add("hidden");
+                if (!hasAdminQuery && adminAuthBtn) {
+                    adminAuthBtn.classList.add("hidden");
+                    adminAuthBtn.style.display = "none";
                 }
             }
         });
@@ -1221,17 +1232,15 @@
                                 : `In ${item.daysUntil}d`;
 
                         return `
-                            <li class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl border text-xs sm:text-sm ${
-                                isNearest
-                                    ? "bg-pink-500/15 border-pink-400/50 text-white"
-                                    : "bg-white/5 border-white/10 text-gray-200"
+                            <li class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl border text-xs sm:text-sm ${isNearest
+                                ? "bg-pink-500/15 border-pink-400/50 text-white"
+                                : "bg-white/5 border-white/10 text-gray-200"
                             }">
                                 <div class="truncate">
                                     <span class="font-bold">${item.name}</span>
                                     <span class="text-gray-400 text-xs ml-2">${formatMonthDayLabel(item.mmdd)}</span>
-                                    <span class="ml-2 px-2 py-0.5 rounded-full ${
-                                        isNearest ? "bg-pink-500/30 text-pink-200" : "bg-white/10 text-cyan-200"
-                                    } text-[10px] font-semibold">${tagText}</span>
+                                    <span class="ml-2 px-2 py-0.5 rounded-full ${isNearest ? "bg-pink-500/30 text-pink-200" : "bg-white/10 text-cyan-200"
+                            } text-[10px] font-semibold">${tagText}</span>
                                 </div>
                                 <button type="button" data-firestore-id="${item.id}" class="delete-firestore-btn text-gray-400 hover:text-pink-400 px-1.5 py-0.5 transition-colors" aria-label="Delete birthday">
                                     <i class="fa-solid fa-trash-can text-xs"></i>
