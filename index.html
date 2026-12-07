@@ -423,12 +423,7 @@
                 <span id="audioStatus">Music OFF</span>
             </button>
 
-            <button id="adminAuthBtn" title="Admin Sign In" style="display: none;"
-                class="hidden px-3 py-2 sm:px-4 sm:py-2.5 rounded-2xl glass-card hover:bg-white/10 text-white items-center gap-1.5 sm:gap-2 text-xs sm:text-sm font-semibold transition-all">
-                <i class="fa-solid fa-lock text-pink-400"></i>
-                <span id="adminAuthLabel">Admin Login</span>
-            </button>
-
+            <!-- Shown only when URL includes ?admin=1 -->
             <button id="openCalendarBtn" title="Sync Birthdays from Calendar" style="display: none;"
                 class="hidden px-3 py-2 sm:px-4 sm:py-2.5 rounded-2xl glass-card hover:bg-white/10 text-white items-center gap-1.5 sm:gap-2 text-xs sm:text-sm font-semibold transition-all">
                 <i class="fa-regular fa-calendar-check text-cyan-300"></i>
@@ -629,6 +624,13 @@
             const calendarModal = document.getElementById('calendarModal');
             const calendarModalContainer = document.getElementById('calendarModalContainer');
             const balloonsContainer = document.getElementById('balloonsContainer');
+
+            // Show Calendar Sync button only when ?admin=1 is in the URL
+            const isAdminMode = new URLSearchParams(window.location.search).get('admin') === '1';
+            if (isAdminMode && openCalendarBtn) {
+                openCalendarBtn.classList.remove('hidden');
+                openCalendarBtn.style.display = 'flex';
+            }
 
             // --- Kinetic Title ---
             const fullTitleText = "Happy Birthday!";
@@ -1043,16 +1045,6 @@
             deleteDoc,
             doc
         } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
-        import {
-            getAuth,
-            GoogleAuthProvider,
-            signInWithRedirect,
-            getRedirectResult,
-            signOut,
-            onAuthStateChanged
-        } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
-
-        const ADMIN_EMAIL = "YOUR_GOOGLE_EMAIL@gmail.com";
 
         const firebaseConfig = {
             apiKey: "AIzaSyDXHT93N1SKCw_LF7oqWlfkX8pb8d06f4k",
@@ -1072,66 +1064,12 @@
         }).catch(() => {});
 
         const db = getFirestore(app);
-        const auth = getAuth(app);
-        const provider = new GoogleAuthProvider();
-        provider.setCustomParameters({ prompt: "select_account" });
 
-        const adminAuthBtn = document.getElementById("adminAuthBtn");
-        const adminAuthLabel = document.getElementById("adminAuthLabel");
-        const openCalendarBtn = document.getElementById("openCalendarBtn");
         const addBirthdayForm = document.getElementById("addBirthdayForm");
         const bdayPersonName = document.getElementById("bdayPersonName");
         const bdayDateInput = document.getElementById("bdayDateInput");
         const birthdayListEl = document.getElementById("birthdayList");
         const statusEl = document.getElementById("calendarSyncStatus");
-
-        const hasAdminQuery = new URLSearchParams(window.location.search).get("admin") === "1";
-
-        function setButtonVisibility(el, visible) {
-            if (!el) return;
-            if (visible) {
-                el.classList.remove("hidden");
-                el.style.display = "flex";
-            } else {
-                el.classList.add("hidden");
-                el.style.display = "none";
-            }
-        }
-
-        if (hasAdminQuery) {
-            setButtonVisibility(adminAuthBtn, true);
-        }
-
-        getRedirectResult(auth).catch((err) => {
-            console.error("Admin redirect sign-in failed:", err);
-        });
-
-        adminAuthBtn?.addEventListener("click", async () => {
-            if (auth.currentUser) {
-                await signOut(auth);
-            } else {
-                await signInWithRedirect(auth, provider);
-            }
-        });
-
-        onAuthStateChanged(auth, (user) => {
-            const isOwner = Boolean(
-                user &&
-                user.email &&
-                ADMIN_EMAIL !== "YOUR_GOOGLE_EMAIL@gmail.com" &&
-                user.email.trim().toLowerCase() === ADMIN_EMAIL.trim().toLowerCase()
-            );
-
-            if (isOwner) {
-                setButtonVisibility(openCalendarBtn, true);
-                setButtonVisibility(adminAuthBtn, true);
-                if (adminAuthLabel) adminAuthLabel.textContent = "Sign Out";
-            } else {
-                setButtonVisibility(openCalendarBtn, false);
-                if (adminAuthLabel) adminAuthLabel.textContent = "Admin Login";
-                setButtonVisibility(adminAuthBtn, hasAdminQuery);
-            }
-        });
 
         function normalizeMmdd(raw) {
             const cleaned = String(raw || "").trim();
