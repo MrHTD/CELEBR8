@@ -1,17 +1,16 @@
 <!DOCTYPE html>
 <html lang="en" class="h-full">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Happy Birthday Celebration!</title>
-    <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Font Awesome Icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <!-- Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800;900&family=Pacifico&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800;900&family=Pacifico&display=swap"
+        rel="stylesheet">
 
     <script>
         tailwind.config = {
@@ -26,7 +25,8 @@
                             pink: '#ff2d55',
                             purple: '#7000ff',
                             cyan: '#00f2fe',
-                            yellow: '#fce38a'
+                            yellow: '#fce38a',
+                            surface: '#080d1b'
                         }
                     }
                 }
@@ -37,162 +37,188 @@
     <style>
         body {
             font-family: 'Outfit', sans-serif;
-            background: #09090e;
+            background: radial-gradient(circle at 50% 0%, #15102b 0%, #080d1b 70%);
             overflow-x: hidden;
             color: #ffffff;
             touch-action: manipulation;
         }
 
-        button, a, .letter-span {
+        button,
+        a,
+        .letter-span {
             touch-action: manipulation;
         }
 
-        /* Ambient Glowing Background Blobs */
         .glow-blob {
             position: absolute;
             border-radius: 50%;
-            filter: blur(90px);
-            opacity: 0.5;
+            filter: blur(95px);
+            opacity: 0.42;
             pointer-events: none;
-            animation: floatGlow 12s infinite alternate ease-in-out;
+            animation: floatGlow 14s infinite alternate ease-in-out;
         }
 
         @media (max-width: 640px) {
             .glow-blob {
-                filter: blur(40px);
-                opacity: 0.35;
-            }
-            .glass-card {
-                backdrop-filter: blur(10px);
-                -webkit-backdrop-filter: blur(10px);
-            }
-            .modal-card {
-                backdrop-filter: blur(12px);
-                -webkit-backdrop-filter: blur(12px);
+                filter: blur(45px);
+                opacity: 0.3;
             }
         }
 
         @keyframes floatGlow {
-            0% { transform: translate(0, 0) scale(1); }
-            50% { transform: translate(60px, -40px) scale(1.15); }
-            100% { transform: translate(-40px, 50px) scale(0.9); }
+            0% {
+                transform: translate(0, 0) scale(1);
+            }
+
+            50% {
+                transform: translate(50px, -35px) scale(1.12);
+            }
+
+            100% {
+                transform: translate(-35px, 45px) scale(0.92);
+            }
         }
 
-        /* Glassmorphism Card Styling */
         .glass-card {
-            background: rgba(255, 255, 255, 0.05);
+            background: rgba(13, 18, 36, 0.72);
             backdrop-filter: blur(20px);
             -webkit-backdrop-filter: blur(20px);
-            border: 1px solid rgba(255, 255, 255, 0.15);
-            box-shadow: 0 30px 60px -12px rgba(0, 0, 0, 0.5), 
-                        inset 0 1px 1px rgba(255, 255, 255, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            box-shadow: 0 28px 65px -15px rgba(0, 0, 0, 0.65),
+                inset 0 1px 1px rgba(255, 255, 255, 0.16);
             transform-style: preserve-3d;
-            transition: transform 0.15s ease-out, box-shadow 0.3s ease;
+            transition: transform 0.16s ease-out, box-shadow 0.3s ease, border-color 0.3s ease;
         }
 
         .glass-card:hover {
-            box-shadow: 0 40px 80px -15px rgba(112, 0, 255, 0.3), 
-                        inset 0 1px 2px rgba(255, 255, 255, 0.4);
+            border-color: rgba(0, 242, 254, 0.28);
+            box-shadow: 0 36px 80px -15px rgba(112, 0, 255, 0.28),
+                inset 0 1px 2px rgba(255, 255, 255, 0.28);
         }
 
-        /* Kinetic Animated Letter Base Styling & Micro-Interactions */
         .letter-span {
             display: inline-block;
             cursor: pointer;
-            transition: transform 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275), filter 0.2s ease, color 0.3s ease;
+            transition: transform 0.22s cubic-bezier(0.175, 0.885, 0.32, 1.275), filter 0.2s ease;
             will-change: transform;
             user-select: none;
         }
 
         .letter-span:hover {
-            transform: translateY(-14px) scale(1.35) rotate(8deg) !important;
-            filter: drop-shadow(0 0 20px #00f2fe) drop-shadow(0 0 30px #ff2d55) !important;
+            transform: translateY(-12px) scale(1.28) rotate(6deg);
+            filter: drop-shadow(0 0 16px rgba(0, 242, 254, 0.85)) drop-shadow(0 0 24px rgba(255, 45, 85, 0.65));
             z-index: 20;
         }
 
-        /* Entrance Pop Keyframe */
-        @keyframes letterPopIn {
-            0% {
-                opacity: 0;
-                transform: translateY(40px) scale(0.5) rotate(-10deg);
-            }
-            100% {
-                opacity: 1;
-                transform: translateY(0) scale(1) rotate(0deg);
-            }
+        .letter-span.burst {
+            transform: translateY(-18px) scale(1.48) rotate(-10deg);
+            filter: drop-shadow(0 0 22px #fce38a) drop-shadow(0 0 30px #ff2d55);
         }
 
-        /* Text FX Mode 1: Continuous 3D Wave Float */
         @keyframes animWave {
-            0%, 100% { transform: translateY(0) rotate(0deg) scale(1); }
-            50% { transform: translateY(-16px) rotate(5deg) scale(1.12); }
-        }
-        .anim-wave {
-            animation: animWave 2.2s ease-in-out infinite both, shine 4s linear infinite;
+
+            0%,
+            100% {
+                transform: translateY(0) rotate(0deg) scale(1);
+            }
+
+            50% {
+                transform: translateY(-14px) rotate(4deg) scale(1.08);
+            }
         }
 
-        /* Text FX Mode 2: Cyber Neon Glitch & Pulse */
+        .anim-wave {
+            animation: animWave 2.3s ease-in-out infinite both, shine 4.5s linear infinite;
+        }
+
         @keyframes animCyber {
-            0%, 100% {
-                filter: drop-shadow(0 0 10px #00f2fe) drop-shadow(0 0 20px #7000ff);
+
+            0%,
+            100% {
+                filter: drop-shadow(0 0 10px rgba(0, 242, 254, 0.7)) drop-shadow(0 0 18px rgba(112, 0, 255, 0.6));
                 transform: translate(0, 0);
             }
+
             25% {
                 filter: drop-shadow(-3px 0 #ff2d55) drop-shadow(3px 0 #00f2fe);
-                transform: translate(-3px, 1px);
+                transform: translate(-2px, 1px);
             }
+
             50% {
                 filter: drop-shadow(3px 0 #fce38a) drop-shadow(-3px 0 #7000ff);
-                transform: translate(3px, -2px);
+                transform: translate(2px, -2px);
             }
+
             75% {
-                filter: drop-shadow(0 0 15px #ff2d55);
+                filter: drop-shadow(0 0 14px rgba(255, 45, 85, 0.8));
                 transform: translate(0, 0);
             }
         }
+
         .anim-cyber {
-            animation: animCyber 1.5s ease-in-out infinite both, shine 4s linear infinite;
+            animation: animCyber 1.6s ease-in-out infinite both, shine 4.5s linear infinite;
         }
 
-        /* Text FX Mode 3: Elastic Jelly Wobble Bounce */
         @keyframes animJelly {
-            0%, 100% { transform: scale(1, 1); }
-            30% { transform: scale(1.3, 0.7) translateY(-8px); }
-            50% { transform: scale(0.8, 1.2) translateY(-14px); }
-            70% { transform: scale(1.15, 0.85) translateY(-4px); }
-            85% { transform: scale(0.95, 1.05); }
-        }
-        .anim-jelly {
-            animation: animJelly 1.8s cubic-bezier(0.175, 0.885, 0.32, 1.275) infinite both, shine 4s linear infinite;
+
+            0%,
+            100% {
+                transform: scale(1, 1);
+            }
+
+            30% {
+                transform: scale(1.24, 0.76) translateY(-7px);
+            }
+
+            50% {
+                transform: scale(0.84, 1.16) translateY(-12px);
+            }
+
+            70% {
+                transform: scale(1.12, 0.88) translateY(-4px);
+            }
+
+            85% {
+                transform: scale(0.96, 1.04);
+            }
         }
 
-        /* Text FX Mode 4: 3D Y-Axis Flip Spin */
-        @keyframes animFlip {
-            0% { transform: perspective(400px) rotateY(0deg); }
-            50% { transform: perspective(400px) rotateY(180deg) translateY(-12px) scale(1.2); }
-            100% { transform: perspective(400px) rotateY(360deg); }
+        .anim-jelly {
+            animation: animJelly 1.9s cubic-bezier(0.175, 0.885, 0.32, 1.275) infinite both, shine 4.5s linear infinite;
         }
+
+        @keyframes animFlip {
+            0% {
+                transform: perspective(450px) rotateY(0deg);
+            }
+
+            50% {
+                transform: perspective(450px) rotateY(180deg) translateY(-10px) scale(1.15);
+            }
+
+            100% {
+                transform: perspective(450px) rotateY(360deg);
+            }
+        }
+
         .anim-flip {
-            animation: animFlip 2.5s ease-in-out infinite both, shine 4s linear infinite;
+            animation: animFlip 2.6s ease-in-out infinite both, shine 4.5s linear infinite;
         }
 
         .shimmer-text {
-            background: linear-gradient(
-                110deg,
-                #ff2d55 0%,
-                #fce38a 25%,
-                #00f2fe 50%,
-                #7000ff 75%,
-                #ff2d55 100%
-            );
+            background: linear-gradient(110deg,
+                    #ff2d55 0%,
+                    #fce38a 25%,
+                    #00f2fe 50%,
+                    #7000ff 75%,
+                    #ff2d55 100%);
             background-size: 200% auto;
-            -webkit-background-clip: text !important;
-            background-clip: text !important;
-            -webkit-text-fill-color: transparent !important;
-            color: #ff2d55; /* Solid fallback */
-            filter: drop-shadow(0 0 20px rgba(255, 45, 85, 0.5));
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            color: #ff2d55;
             display: inline-block;
-            padding-bottom: 0.1em;
+            padding-bottom: 0.08em;
         }
 
         @keyframes shine {
@@ -201,48 +227,48 @@
             }
         }
 
-        /* Hardcoded Special Name Badge Styling */
         .name-glow-container {
             position: relative;
             display: inline-flex;
             align-items: center;
             gap: 0.5rem;
-            padding: 0.4rem 1.25rem;
+            padding: 0.42rem 1.3rem;
             border-radius: 9999px;
-            background: rgba(255, 255, 255, 0.08);
-            border: 1px solid rgba(255, 255, 255, 0.25);
-            box-shadow: 0 0 25px rgba(255, 45, 85, 0.35), inset 0 0 15px rgba(0, 242, 254, 0.25);
-            animation: pulseGlow 3s infinite alternate ease-in-out;
+            background: rgba(255, 255, 255, 0.07);
+            border: 1px solid rgba(0, 242, 254, 0.32);
+            box-shadow: 0 0 24px rgba(255, 45, 85, 0.28), inset 0 0 14px rgba(0, 242, 254, 0.18);
+            animation: pulseGlow 3.2s infinite alternate ease-in-out;
         }
 
         @media (min-width: 640px) {
             .name-glow-container {
-                gap: 0.75rem;
+                gap: 0.7rem;
                 padding: 0.5rem 2rem;
             }
         }
 
         @keyframes pulseGlow {
             0% {
-                box-shadow: 0 0 20px rgba(255, 45, 85, 0.4), inset 0 0 10px rgba(0, 242, 254, 0.3);
+                box-shadow: 0 0 20px rgba(255, 45, 85, 0.3), inset 0 0 10px rgba(0, 242, 254, 0.2);
                 transform: scale(1);
             }
+
             100% {
-                box-shadow: 0 0 40px rgba(112, 0, 255, 0.7), inset 0 0 20px rgba(252, 227, 138, 0.5);
-                transform: scale(1.04);
+                box-shadow: 0 0 36px rgba(112, 0, 255, 0.55), inset 0 0 18px rgba(252, 227, 138, 0.35);
+                transform: scale(1.03);
             }
         }
 
         .special-name-text {
             font-size: 1.35rem;
             font-weight: 900;
-            letter-spacing: 0.05em;
-            background: linear-gradient(135deg, #fce38a 0%, #ff2d55 50%, #00f2fe 100%);
+            letter-spacing: 0.04em;
+            background: linear-gradient(135deg, #fce38a 0%, #ff2d55 52%, #00f2fe 100%);
             background-size: 200% auto;
             -webkit-background-clip: text;
+            background-clip: text;
             -webkit-text-fill-color: transparent;
             animation: shine 5s linear infinite;
-            text-shadow: 0 0 20px rgba(255, 45, 85, 0.5);
         }
 
         @media (min-width: 640px) {
@@ -251,7 +277,6 @@
             }
         }
 
-        /* Dynamic Floating Balloons Physics */
         .balloon {
             position: absolute;
             bottom: -150px;
@@ -259,7 +284,6 @@
             border-radius: 50% 50% 50% 50% / 40% 40% 60% 60%;
             animation: floatUp 10s infinite linear;
             cursor: pointer;
-            transition: transform 0.2s ease;
             z-index: 5;
         }
 
@@ -278,26 +302,25 @@
             0% {
                 transform: translateY(0) rotate(0deg);
             }
+
             50% {
                 transform: translateY(-60vh) rotate(12deg);
             }
+
             100% {
                 transform: translateY(-120vh) rotate(-12deg);
             }
         }
 
-        /* Floating Sparkles Background Canvas */
         #sparklesCanvas {
             position: fixed;
-            top: 0;
-            left: 0;
+            inset: 0;
             width: 100%;
             height: 100%;
             pointer-events: none;
             z-index: 1;
         }
 
-        /* Pulsing Glow Button */
         .btn-glow {
             position: relative;
             z-index: 10;
@@ -306,98 +329,107 @@
         .btn-glow::before {
             content: '';
             position: absolute;
-            top: -2px;
-            left: -2px;
-            right: -2px;
-            bottom: -2px;
+            inset: -2px;
             background: linear-gradient(45deg, #ff2d55, #00f2fe, #7000ff, #fce38a);
             background-size: 400%;
             z-index: -1;
             filter: blur(10px);
             border-radius: inherit;
-            opacity: 0.7;
-            transition: opacity 0.3s ease-in-out;
+            opacity: 0.72;
+            transition: opacity 0.3s ease;
             animation: animateGlow 8s linear infinite;
         }
 
         @keyframes animateGlow {
-            0% { background-position: 0 0; }
-            50% { background-position: 400% 0; }
-            100% { background-position: 0 0; }
+            0% {
+                background-position: 0 0;
+            }
+
+            50% {
+                background-position: 400% 0;
+            }
+
+            100% {
+                background-position: 0 0;
+            }
         }
 
         .btn-glow:hover::before {
             opacity: 1;
-            filter: blur(18px);
+            filter: blur(16px);
         }
 
-        /* Modal Blur Backing */
         .modal-blur {
             backdrop-filter: blur(16px);
             -webkit-backdrop-filter: blur(16px);
         }
 
-        /* Dedicated Rich Birthday Card Styling for Mobile & Desktop */
         .modal-card {
-            background: linear-gradient(145deg, rgba(28, 18, 48, 0.95) 0%, rgba(12, 10, 24, 0.98) 100%);
-            backdrop-filter: blur(24px);
-            -webkit-backdrop-filter: blur(24px);
-            border: 1px solid rgba(255, 255, 255, 0.22);
-            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.8),
-                        0 0 35px rgba(255, 45, 85, 0.3),
-                        inset 0 1px 1px rgba(255, 255, 255, 0.3);
+            background: linear-gradient(155deg, rgba(22, 18, 44, 0.96) 0%, rgba(8, 13, 27, 0.98) 100%);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            box-shadow: 0 25px 55px -12px rgba(0, 0, 0, 0.85),
+                0 0 32px rgba(255, 45, 85, 0.25),
+                inset 0 1px 1px rgba(255, 255, 255, 0.24);
             -webkit-overflow-scrolling: touch;
         }
 
-        /* Custom Scrollbar for Modal Text */
         ::-webkit-scrollbar {
             width: 6px;
         }
+
         ::-webkit-scrollbar-track {
-            background: rgba(255,255,255,0.05);
+            background: rgba(255, 255, 255, 0.05);
             border-radius: 10px;
         }
+
         ::-webkit-scrollbar-thumb {
-            background: rgba(255,255,255,0.2);
+            background: rgba(255, 255, 255, 0.2);
             border-radius: 10px;
         }
     </style>
 </head>
-<body class="min-h-screen flex flex-col justify-between items-center relative overflow-x-hidden selection:bg-pink-500 selection:text-white">
 
-    <!-- Background Ambient Glow Blobs -->
-    <div class="glow-blob bg-purple-600 w-96 h-96 top-[-50px] left-[-50px]"></div>
-    <div class="glow-blob bg-pink-600 w-96 h-96 bottom-[-50px] right-[-50px] animation-delay-2000"></div>
-    <div class="glow-blob bg-cyan-600 w-80 h-80 top-[40%] left-[50%] translate-x-[-50%] opacity-30"></div>
+<body
+    class="min-h-screen flex flex-col justify-between items-center relative overflow-x-hidden selection:bg-pink-500 selection:text-white">
 
-    <!-- Particle Sparkles Canvas -->
+    <!-- Ambient Glow Blobs -->
+    <div class="glow-blob bg-purple-600 w-96 h-96 top-[-60px] left-[-60px]"></div>
+    <div class="glow-blob bg-pink-600 w-96 h-96 bottom-[-60px] right-[-60px]"></div>
+    <div class="glow-blob bg-cyan-500 w-80 h-80 top-[42%] left-[50%] -translate-x-1/2 opacity-25"></div>
+
+    <!-- Particle & Confetti Canvases -->
     <canvas id="sparklesCanvas"></canvas>
-
-    <!-- Confetti Explosion Canvas -->
     <canvas id="confettiCanvas" class="fixed inset-0 pointer-events-none z-40 w-full h-full"></canvas>
 
-    <!-- Floating Balloons Container -->
+    <!-- Floating Balloons -->
     <div id="balloonsContainer" class="fixed inset-0 pointer-events-none z-10 overflow-hidden"></div>
 
-    <!-- Top Navigation Controls -->
-    <header class="w-full max-w-6xl mx-auto px-4 sm:px-6 pt-4 sm:pt-6 flex flex-wrap justify-between items-center gap-3 z-20">
-        <div class="flex items-center gap-2 sm:gap-3">
-            <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-2xl bg-gradient-to-tr from-pink-500 to-purple-600 flex items-center justify-center shadow-lg shadow-pink-500/30">
-                <i class="fa-solid font-bold text-white text-base sm:text-lg">🎂</i>
+    <!-- Header -->
+    <header
+        class="w-full max-w-6xl mx-auto px-4 sm:px-6 pt-4 sm:pt-6 flex flex-wrap justify-between items-center gap-3 z-20">
+        <div class="flex items-center gap-2.5 sm:gap-3">
+            <div
+                class="w-9 h-9 sm:w-10 sm:h-10 rounded-2xl bg-gradient-to-tr from-pink-500 to-purple-600 flex items-center justify-center shadow-lg shadow-pink-500/30 text-base sm:text-lg">
+                🎂
             </div>
-            <span class="font-extrabold text-lg sm:text-xl tracking-wider text-white">CELEB<span class="text-pink-500">R8</span></span>
+            <span class="font-extrabold text-lg sm:text-xl tracking-wider text-white">CELEB<span
+                    class="text-pink-500">R8</span></span>
         </div>
 
-        <div class="flex items-center gap-2 sm:gap-4">
-            <!-- Audio Toggle Button -->
-            <button id="audioToggleBtn" title="Toggle Musical Tune" 
+        <div class="flex flex-wrap items-center gap-2 sm:gap-3">
+            <button id="audioToggleBtn" title="Toggle Musical Tune"
                 class="px-3 py-2 sm:px-4 sm:py-2.5 rounded-2xl glass-card hover:bg-white/10 text-white flex items-center gap-1.5 sm:gap-2 text-xs sm:text-sm font-semibold transition-all">
                 <i id="audioIcon" class="fa-solid fa-volume-xmark text-pink-400"></i>
                 <span id="audioStatus">Music OFF</span>
             </button>
 
-            <!-- Card Message Trigger -->
-            <button id="openCardBtn" 
+            <button id="openCalendarBtn" title="Sync Birthdays from Calendar"
+                class="px-3 py-2 sm:px-4 sm:py-2.5 rounded-2xl glass-card hover:bg-white/10 text-white flex items-center gap-1.5 sm:gap-2 text-xs sm:text-sm font-semibold transition-all">
+                <i class="fa-regular fa-calendar-check text-cyan-300"></i>
+                <span>Calendar Sync</span>
+            </button>
+
+            <button id="openCardBtn"
                 class="px-3 py-2 sm:px-4 sm:py-2.5 rounded-2xl glass-card hover:bg-white/10 text-white flex items-center gap-1.5 sm:gap-2 text-xs sm:text-sm font-semibold transition-all">
                 <i class="fa-regular fa-envelope text-yellow-300"></i>
                 <span>Birthday Card</span>
@@ -405,125 +437,214 @@
         </div>
     </header>
 
-    <!-- Main Content Display -->
-    <main class="w-full max-w-4xl mx-auto px-3 sm:px-4 py-6 sm:py-12 flex flex-col items-center justify-center text-center z-20 flex-1">
-        
-        <!-- Interactive Floating Glass Card -->
-        <div id="heroCard" class="glass-card p-4 sm:p-8 md:p-10 rounded-3xl w-full max-w-3xl transform transition-transform duration-200">
-            
-            <!-- Festive Badge -->
-            <div class="inline-flex items-center gap-1.5 px-3 py-1 sm:px-4 sm:py-1.5 rounded-full bg-white/10 border border-white/20 text-[10px] sm:text-xs font-semibold tracking-widest text-pink-300 uppercase mb-3 shadow-inner">
-                <i class="fa-solid fa-sparkles text-yellow-400"></i> Special Day Celebration
+    <!-- Main Hero -->
+    <main
+        class="w-full max-w-4xl mx-auto px-3 sm:px-4 py-6 sm:py-12 flex flex-col items-center justify-center text-center z-20 flex-1">
+        <div id="heroCard" class="glass-card p-4 sm:p-8 md:p-10 rounded-3xl w-full max-w-3xl">
+
+            <div
+                class="inline-flex items-center gap-2 px-3 py-1 sm:px-4 sm:py-1.5 rounded-full bg-white/10 border border-white/15 text-[10px] sm:text-xs font-semibold tracking-widest text-pink-300 uppercase mb-3">
+                <i class="fa-solid fa-sparkles text-yellow-400"></i>
+                <span id="birthdaySourceBadge">Special Day Celebration</span>
             </div>
 
-            <!-- Animation Mode Controls Bar -->
+            <!-- Text FX Bar -->
             <div class="flex flex-wrap items-center justify-center gap-1.5 sm:gap-2 mb-4">
-                <span class="text-[11px] sm:text-xs text-gray-400 font-medium mr-1 flex items-center gap-1 w-full sm:w-auto justify-center mb-1 sm:mb-0">
+                <span
+                    class="text-[11px] sm:text-xs text-gray-400 font-medium mr-1 flex items-center gap-1 w-full sm:w-auto justify-center mb-1 sm:mb-0">
                     <i class="fa-solid fa-wand-magic text-cyan-400 text-xs"></i> Text FX:
                 </span>
-                <button data-anim="wave" class="anim-toggle-btn active-anim px-2.5 py-1 sm:px-3 sm:py-1 rounded-full text-[11px] sm:text-xs font-semibold bg-pink-500/30 border border-pink-400/60 text-pink-200 hover:bg-pink-500/50 transition-all flex items-center gap-1 shadow-sm">
-                    <span>🌊 3D Wave</span>
+                <button data-anim="wave"
+                    class="anim-toggle-btn px-2.5 py-1 sm:px-3 sm:py-1 rounded-full text-[11px] sm:text-xs font-semibold bg-pink-500/30 border border-pink-400/60 text-pink-200 hover:bg-pink-500/50 transition-all">
+                    🌊 3D Wave
                 </button>
-                <button data-anim="cyber" class="anim-toggle-btn px-2.5 py-1 sm:px-3 sm:py-1 rounded-full text-[11px] sm:text-xs font-semibold bg-white/10 border border-white/20 text-gray-300 hover:bg-white/20 transition-all flex items-center gap-1">
-                    <span>⚡ Cyber</span>
+                <button data-anim="cyber"
+                    class="anim-toggle-btn px-2.5 py-1 sm:px-3 sm:py-1 rounded-full text-[11px] sm:text-xs font-semibold bg-white/10 border border-white/20 text-gray-300 hover:bg-white/20 transition-all">
+                    ⚡ Cyber
                 </button>
-                <button data-anim="jelly" class="anim-toggle-btn px-2.5 py-1 sm:px-3 sm:py-1 rounded-full text-[11px] sm:text-xs font-semibold bg-white/10 border border-white/20 text-gray-300 hover:bg-white/20 transition-all flex items-center gap-1">
-                    <span>🎈 Elastic</span>
+                <button data-anim="jelly"
+                    class="anim-toggle-btn px-2.5 py-1 sm:px-3 sm:py-1 rounded-full text-[11px] sm:text-xs font-semibold bg-white/10 border border-white/20 text-gray-300 hover:bg-white/20 transition-all">
+                    🎈 Elastic
                 </button>
-                <button data-anim="flip" class="anim-toggle-btn px-2.5 py-1 sm:px-3 sm:py-1 rounded-full text-[11px] sm:text-xs font-semibold bg-white/10 border border-white/20 text-gray-300 hover:bg-white/20 transition-all flex items-center gap-1">
-                    <span>✨ 3D Flip</span>
+                <button data-anim="flip"
+                    class="anim-toggle-btn px-2.5 py-1 sm:px-3 sm:py-1 rounded-full text-[11px] sm:text-xs font-semibold bg-white/10 border border-white/20 text-gray-300 hover:bg-white/20 transition-all">
+                    ✨ 3D Flip
                 </button>
             </div>
 
-            <!-- Kinetic Dynamic Title with Solid Fallback -->
-            <h1 id="animatedTitle" class="text-3xl sm:text-6xl md:text-7xl lg:text-8xl font-black tracking-tight leading-tight sm:leading-none mb-3 sm:mb-4 flex flex-wrap justify-center gap-x-2 sm:gap-x-3 gap-y-1">
+            <!-- Kinetic Title -->
+            <h1 id="animatedTitle"
+                class="text-3xl sm:text-6xl md:text-7xl lg:text-8xl font-black tracking-tight leading-tight sm:leading-none mb-3 sm:mb-4 flex flex-wrap justify-center gap-x-2 sm:gap-x-3 gap-y-1">
                 <span class="inline-block whitespace-nowrap"><span class="shimmer-text">Happy</span></span>
                 <span class="inline-block whitespace-nowrap"><span class="shimmer-text">Birthday!</span></span>
             </h1>
 
-            <!-- Special Hardcoded Name Banner -->
+            <!-- Dynamic Honoree Name -->
             <div class="flex flex-col sm:flex-row items-center justify-center gap-2 sm:gap-3 mt-2 sm:mt-4 mb-5 sm:mb-6">
-                <span class="text-gray-300 text-xs sm:text-base md:text-lg font-light">Wishing the happiest day to</span>
+                <span class="text-gray-300 text-xs sm:text-base md:text-lg font-light">Wishing the happiest day
+                    to</span>
                 <div class="name-glow-container">
                     <span id="specialName" class="special-name-text">Abish</span>
                     <i class="fa-solid fa-sparkles text-cyan-300 text-xs sm:text-sm"></i>
                 </div>
             </div>
 
-            <p class="text-gray-400 text-xs sm:text-sm md:text-base max-w-lg mx-auto mb-6 sm:mb-8 leading-relaxed font-light px-2">
-                May your day be filled with infinite joy, magical moments, glowing smiles, and unforgettable sweet memories! ✨
+            <p id="heroSubtext"
+                class="text-gray-400 text-xs sm:text-sm md:text-base max-w-lg mx-auto mb-6 sm:mb-8 leading-relaxed font-light px-2">
+                May your day be filled with infinite joy, magical moments, glowing smiles, and unforgettable sweet
+                memories! ✨
             </p>
 
-            <!-- Action Controls -->
+            <!-- Action Buttons -->
             <div class="flex flex-col sm:flex-row justify-center items-center gap-3 sm:gap-4 w-full max-w-md mx-auto">
-                <!-- Make A Wish / Celebrate Button -->
-                <button id="celebrateBtn" 
+                <button id="celebrateBtn"
                     class="btn-glow w-full sm:w-auto px-6 py-3.5 sm:px-8 sm:py-4 rounded-2xl bg-gradient-to-r from-pink-500 via-purple-600 to-indigo-600 text-white font-bold text-base sm:text-lg shadow-xl hover:scale-105 active:scale-95 transition-all flex items-center justify-center gap-2.5">
                     <i class="fa-solid fa-wand-magic-sparkles text-yellow-300 animate-bounce"></i>
                     <span>Make a Wish & Celebrate!</span>
                 </button>
 
-                <!-- Trigger Confetti Burst -->
-                <button id="confettiBtn" 
+                <button id="confettiBtn"
                     class="w-full sm:w-auto px-5 py-3.5 sm:px-6 sm:py-4 rounded-2xl glass-card hover:bg-white/15 text-white font-semibold text-sm sm:text-base transition-all hover:scale-105 active:scale-95 flex items-center justify-center gap-2">
                     <i class="fa-solid fa-party-horn text-pink-400"></i>
                     <span>Blast Confetti</span>
                 </button>
             </div>
         </div>
-
     </main>
 
-    <!-- Footer Note -->
     <footer class="py-4 sm:py-6 text-center text-[10px] sm:text-xs text-gray-500 z-20 px-4">
         <p>Made by Mughis Uddin Ahmed • © 2026 All Rights Reserved</p>
     </footer>
 
-    <!-- Interactive Card Message Modal -->
-    <div id="cardModal" class="fixed inset-0 bg-black/80 modal-blur z-50 opacity-0 pointer-events-none transition-opacity duration-300 flex items-center justify-center p-3 sm:p-4">
-        <div class="modal-card max-w-lg w-[92vw] max-h-[82vh] flex flex-col justify-between overflow-y-auto p-4 sm:p-7 rounded-2xl sm:rounded-3xl relative transform scale-90 transition-transform duration-300 my-auto" id="modalContainer">
-            
-            <!-- Close Button -->
-            <button id="closeCardBtn" aria-label="Close modal" class="absolute top-3 right-3 sm:top-4 sm:right-4 w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-white/15 hover:bg-white/25 active:scale-95 text-white flex items-center justify-center transition-all shadow-md z-10">
+    <!-- Birthday Card Modal -->
+    <div id="cardModal"
+        class="fixed inset-0 bg-black/80 modal-blur z-50 opacity-0 pointer-events-none transition-opacity duration-300 flex items-center justify-center p-3 sm:p-4">
+        <div class="modal-card max-w-lg w-[92vw] max-h-[82vh] flex flex-col justify-between overflow-y-auto p-4 sm:p-7 rounded-2xl sm:rounded-3xl relative transform scale-90 transition-transform duration-300 my-auto"
+            id="modalContainer">
+            <button id="closeCardBtn" aria-label="Close card modal"
+                class="absolute top-3 right-3 sm:top-4 sm:right-4 w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-white/15 hover:bg-white/25 active:scale-95 text-white flex items-center justify-center transition-all shadow-md z-10">
                 <i class="fa-solid fa-xmark text-sm sm:text-base"></i>
             </button>
 
-            <!-- Card Visual Header -->
             <div class="text-center mb-2 sm:mb-4 pt-1">
-                <div class="inline-flex items-center justify-center w-10 h-10 sm:w-14 sm:h-14 rounded-2xl bg-gradient-to-tr from-pink-500/30 to-purple-600/30 text-pink-400 text-xl sm:text-3xl mb-1 sm:mb-2 border border-pink-500/40 shadow-lg shadow-pink-500/20">
+                <div
+                    class="inline-flex items-center justify-center w-10 h-10 sm:w-14 sm:h-14 rounded-2xl bg-gradient-to-tr from-pink-500/30 to-purple-600/30 text-pink-400 text-xl sm:text-3xl mb-1 sm:mb-2 border border-pink-500/40">
                     💌
                 </div>
-                <h3 class="text-xl sm:text-3xl font-extrabold text-white font-cursive tracking-wide">A Special Message</h3>
+                <h3 class="text-xl sm:text-3xl font-extrabold text-white font-cursive tracking-wide">A Special Message
+                </h3>
             </div>
 
-            <!-- Custom Editable Card Message Body -->
-            <div class="space-y-2 sm:space-y-4 text-gray-100 leading-relaxed text-xs sm:text-base font-light text-left bg-white/5 p-3.5 sm:p-5 rounded-xl border border-white/10 overflow-y-auto max-h-[45vh]">
-                <p class="text-xs sm:text-lg">Dear <span id="modalName" class="font-black text-pink-400 tracking-wide">Abish</span>,</p>
+            <div
+                class="space-y-2 sm:space-y-4 text-gray-100 leading-relaxed text-xs sm:text-base font-light text-left bg-white/5 p-3.5 sm:p-5 rounded-xl border border-white/10 overflow-y-auto max-h-[45vh]">
+                <p class="text-xs sm:text-lg">Dear <span id="modalName"
+                        class="font-black text-pink-400 tracking-wide">Abish</span>,</p>
                 <p class="text-gray-200">
-                    On this beautiful day, may all your dreams, ambitions, and big aspirations come to life. 
+                    On this beautiful day, may all your dreams, ambitions, and big aspirations come to life.
                     You bring so much bright light, warmth, and laughter into the lives of everyone around you!
                 </p>
-                <p class="text-gray-200 font-medium text-pink-200">
-                    Here is to another year of awesome adventures, endless happiness, great health, and tremendous success! 🎂🚀🎉
+                <p class="text-pink-200 font-medium">
+                    Here is to another year of awesome adventures, endless happiness, great health, and tremendous
+                    success! 🎂🚀🎉
                 </p>
             </div>
 
-            <!-- Footer signature -->
-            <div class="mt-3 sm:mt-6 pt-2 sm:pt-3 border-t border-white/15 flex flex-col sm:flex-row justify-between items-center gap-2">
-                <span class="text-[10px] sm:text-xs text-gray-400 text-center sm:text-left">Tap anywhere outside to close</span>
-                <button id="modalConfettiBtn" class="w-full sm:w-auto px-4 py-2 sm:px-5 sm:py-2.5 bg-gradient-to-r from-pink-500 to-purple-600 hover:from-pink-600 hover:to-purple-700 active:scale-95 text-white text-xs sm:text-sm font-bold rounded-xl transition-all shadow-lg shadow-pink-500/30 flex items-center justify-center gap-1.5">
+            <div
+                class="mt-3 sm:mt-6 pt-2 sm:pt-3 border-t border-white/15 flex flex-col sm:flex-row justify-between items-center gap-2">
+                <span class="text-[10px] sm:text-xs text-gray-400">Tap anywhere outside to close</span>
+                <button id="modalConfettiBtn"
+                    class="w-full sm:w-auto px-4 py-2 sm:px-5 sm:py-2.5 bg-gradient-to-r from-pink-500 to-purple-600 hover:from-pink-600 hover:to-purple-700 active:scale-95 text-white text-xs sm:text-sm font-bold rounded-xl transition-all flex items-center justify-center gap-1.5">
                     <span>Send Love</span> ❤️
                 </button>
             </div>
         </div>
     </div>
 
-    <!-- JavaScript Application Logic -->
+    <!-- Calendar Sync Modal -->
+    <div id="calendarModal"
+        class="fixed inset-0 bg-black/80 modal-blur z-50 opacity-0 pointer-events-none transition-opacity duration-300 flex items-center justify-center p-3 sm:p-4">
+        <div class="modal-card max-w-xl w-[94vw] max-h-[88vh] overflow-y-auto p-4 sm:p-7 rounded-2xl sm:rounded-3xl relative transform scale-90 transition-transform duration-300 my-auto"
+            id="calendarModalContainer">
+            <button id="closeCalendarBtn" aria-label="Close calendar modal"
+                class="absolute top-3 right-3 sm:top-4 sm:right-4 w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-white/15 hover:bg-white/25 active:scale-95 text-white flex items-center justify-center transition-all z-10">
+                <i class="fa-solid fa-xmark text-sm sm:text-base"></i>
+            </button>
+
+            <div class="mb-4 pr-8">
+                <span
+                    class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-cyan-500/15 border border-cyan-400/30 text-[11px] font-semibold text-cyan-300 mb-2">
+                    <i class="fa-regular fa-calendar"></i> Auto-Updates Daily by Month & Day
+                </span>
+                <h3 class="text-xl sm:text-2xl font-extrabold text-white">Calendar Birthday Sync</h3>
+                <p id="calendarSyncStatus" class="text-xs sm:text-sm text-gray-400 mt-1">
+                    Active honoree: <span class="text-white font-semibold">Abish</span> (Default fallback)
+                </p>
+            </div>
+
+            <!-- Add Birthday Form -->
+            <form id="addBirthdayForm"
+                class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 bg-white/5 p-3.5 rounded-2xl border border-white/10 mb-4">
+                <input id="bdayPersonName" type="text" required placeholder="Person's name"
+                    class="sm:col-span-5 px-3 py-2 rounded-xl bg-black/40 border border-white/15 text-xs sm:text-sm text-white placeholder-gray-500 focus:outline-none focus:border-cyan-400">
+                <input id="bdayDateInput" type="date" required
+                    class="sm:col-span-4 px-3 py-2 rounded-xl bg-black/40 border border-white/15 text-xs sm:text-sm text-white focus:outline-none focus:border-cyan-400">
+                <button type="submit"
+                    class="sm:col-span-3 px-3 py-2 rounded-xl bg-gradient-to-r from-pink-500 to-purple-600 text-white text-xs sm:text-sm font-bold hover:opacity-95 transition-all">
+                    + Add
+                </button>
+            </form>
+
+            <!-- Google Calendar / ICS Sync Controls -->
+            <div class="bg-white/5 p-3.5 rounded-2xl border border-white/10 mb-4 space-y-2.5">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <span class="text-xs font-semibold text-gray-200">Google Calendar / .ICS Sync</span>
+                    <label
+                        class="cursor-pointer px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-[11px] font-semibold text-cyan-300 transition-all">
+                        <i class="fa-solid fa-file-import mr-1"></i> Import .ics File
+                        <input id="icsFileInput" type="file" accept=".ics,text/calendar" class="hidden">
+                    </label>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-12 gap-2">
+                    <input id="gcalApiKey" type="password" placeholder="Google Calendar API Key (optional)"
+                        class="sm:col-span-5 px-3 py-2 rounded-xl bg-black/40 border border-white/15 text-xs text-white placeholder-gray-500 focus:outline-none focus:border-cyan-400">
+                    <input id="gcalId" type="text"
+                        placeholder="Calendar ID (e.g. primary or ...@group.calendar.google.com)"
+                        class="sm:col-span-5 px-3 py-2 rounded-xl bg-black/40 border border-white/15 text-xs text-white placeholder-gray-500 focus:outline-none focus:border-cyan-400">
+                    <button id="syncGoogleCalBtn" type="button"
+                        class="sm:col-span-2 px-3 py-2 rounded-xl bg-cyan-500/20 hover:bg-cyan-500/30 border border-cyan-400/40 text-cyan-200 text-xs font-bold transition-all">
+                        Sync
+                    </button>
+                </div>
+                <p class="text-[11px] text-gray-400">
+                    Tip: For private Google Calendars without a public API key, export your calendar as <span
+                        class="text-gray-200">.ics</span> and import it here.
+                </p>
+            </div>
+
+            <!-- Saved Birthdays List -->
+            <div>
+                <div class="flex items-center justify-between mb-2">
+                    <span class="text-xs font-semibold uppercase tracking-wider text-gray-400">Tracked Birthdays</span>
+                    <button id="resetDefaultBdaysBtn" type="button" class="text-[11px] text-pink-400 hover:underline">
+                        Reset to Default
+                    </button>
+                </div>
+                <ul id="birthdayList" class="space-y-2 max-h-44 overflow-y-auto pr-1"></ul>
+            </div>
+        </div>
+    </div>
+
     <script>
         document.addEventListener('DOMContentLoaded', () => {
-            
-            // --- UI References ---
+            const STORAGE_KEY = 'celebr8_birthdays_v1';
+            const GCAL_CONFIG_KEY = 'celebr8_gcal_config_v1';
+            const DEFAULT_HONOREE = 'Abish';
+
             const animatedTitle = document.getElementById('animatedTitle');
+            const specialNameEl = document.getElementById('specialName');
+            const modalNameEl = document.getElementById('modalName');
+            const birthdaySourceBadge = document.getElementById('birthdaySourceBadge');
+            const calendarSyncStatus = document.getElementById('calendarSyncStatus');
             const celebrateBtn = document.getElementById('celebrateBtn');
             const confettiBtn = document.getElementById('confettiBtn');
             const heroCard = document.getElementById('heroCard');
@@ -535,45 +656,270 @@
             const cardModal = document.getElementById('cardModal');
             const modalContainer = document.getElementById('modalContainer');
             const modalConfettiBtn = document.getElementById('modalConfettiBtn');
+            const openCalendarBtn = document.getElementById('openCalendarBtn');
+            const closeCalendarBtn = document.getElementById('closeCalendarBtn');
+            const calendarModal = document.getElementById('calendarModal');
+            const calendarModalContainer = document.getElementById('calendarModalContainer');
+            const addBirthdayForm = document.getElementById('addBirthdayForm');
+            const bdayPersonName = document.getElementById('bdayPersonName');
+            const bdayDateInput = document.getElementById('bdayDateInput');
+            const birthdayListEl = document.getElementById('birthdayList');
+            const resetDefaultBdaysBtn = document.getElementById('resetDefaultBdaysBtn');
+            const icsFileInput = document.getElementById('icsFileInput');
+            const gcalApiKeyInput = document.getElementById('gcalApiKey');
+            const gcalIdInput = document.getElementById('gcalId');
+            const syncGoogleCalBtn = document.getElementById('syncGoogleCalBtn');
             const balloonsContainer = document.getElementById('balloonsContainer');
 
-            // --- STREAMING_CHUNK:Configuring multi-style text animation engine... ---
-            // --- Kinetic Animated Title Loader with Dynamic Modes & Interactivity ---
+            // --- Birthday Calendar Sync Engine ---
+            function getTodayMonthDay() {
+                const now = new Date();
+                const mm = String(now.getMonth() + 1).padStart(2, '0');
+                const dd = String(now.getDate()).padStart(2, '0');
+                return `${mm}-${dd}`;
+            }
+
+            function normalizeMonthDay(dateStr) {
+                if (!dateStr) return '';
+                const parts = dateStr.split('-');
+                if (parts.length === 3) {
+                    return `${parts[1].padStart(2, '0')}-${parts[2].padStart(2, '0')}`;
+                }
+                return '';
+            }
+
+            function formatMonthDayLabel(mmdd) {
+                const [mm, dd] = mmdd.split('-').map(Number);
+                const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+                if (!mm || !dd || mm < 1 || mm > 12) return mmdd;
+                return `${months[mm - 1]} ${dd}`;
+            }
+
+            function loadBirthdays() {
+                try {
+                    const raw = localStorage.getItem(STORAGE_KEY);
+                    if (raw) {
+                        const parsed = JSON.parse(raw);
+                        if (Array.isArray(parsed)) return parsed;
+                    }
+                } catch (_) { }
+                return [{ id: 'default-abish', name: DEFAULT_HONOREE, mmdd: '12-08', source: 'Default' }];
+            }
+
+            function saveBirthdays(list) {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+            }
+
+            function applyActiveBirthday() {
+                const birthdays = loadBirthdays();
+                const todayKey = getTodayMonthDay();
+                const matches = birthdays.filter(item => item.mmdd === todayKey);
+
+                let activeName = DEFAULT_HONOREE;
+                let badgeText = 'Special Day Celebration';
+                let statusText = `Active honoree: ${DEFAULT_HONOREE} (No birthday matched ${formatMonthDayLabel(todayKey)})`;
+
+                if (matches.length > 0) {
+                    activeName = matches.map(m => m.name).join(' & ');
+                    badgeText = `Calendar Match • ${formatMonthDayLabel(todayKey)}`;
+                    statusText = `Synced for today (${formatMonthDayLabel(todayKey)}): ${activeName}`;
+                }
+
+                if (specialNameEl) specialNameEl.textContent = activeName;
+                if (modalNameEl) modalNameEl.textContent = activeName;
+                if (birthdaySourceBadge) birthdaySourceBadge.textContent = badgeText;
+                if (calendarSyncStatus) {
+                    calendarSyncStatus.innerHTML = `Active honoree: <span class="text-white font-semibold">${activeName}</span> • ${statusText}`;
+                }
+
+                renderBirthdayList(birthdays, todayKey);
+            }
+
+            function renderBirthdayList(birthdays, todayKey) {
+                if (!birthdayListEl) return;
+                birthdayListEl.innerHTML = '';
+
+                if (birthdays.length === 0) {
+                    birthdayListEl.innerHTML = `<li class="text-xs text-gray-500 py-2">No birthdays saved yet. Add one above or import an .ics file.</li>`;
+                    return;
+                }
+
+                birthdays.forEach(item => {
+                    const isToday = item.mmdd === todayKey;
+                    const li = document.createElement('li');
+                    li.className = `flex items-center justify-between gap-2 px-3 py-2 rounded-xl border text-xs sm:text-sm ${isToday
+                        ? 'bg-pink-500/15 border-pink-400/50 text-white'
+                        : 'bg-white/5 border-white/10 text-gray-200'
+                        }`;
+                    li.innerHTML = `
+                        <div class="truncate">
+                            <span class="font-bold">${item.name}</span>
+                            <span class="text-gray-400 text-xs ml-2">${formatMonthDayLabel(item.mmdd)}</span>
+                            ${isToday ? '<span class="ml-2 px-2 py-0.5 rounded-full bg-pink-500/30 text-pink-200 text-[10px] font-semibold">Today!</span>' : ''}
+                        </div>
+                        <button type="button" data-id="${item.id}" class="delete-bday-btn text-gray-400 hover:text-pink-400 px-1.5 py-0.5 transition-colors" aria-label="Remove birthday">
+                            <i class="fa-solid fa-trash-can text-xs"></i>
+                        </button>
+                    `;
+                    birthdayListEl.appendChild(li);
+                });
+
+                birthdayListEl.querySelectorAll('.delete-bday-btn').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        const id = btn.getAttribute('data-id');
+                        const updated = loadBirthdays().filter(b => b.id !== id);
+                        saveBirthdays(updated);
+                        applyActiveBirthday();
+                    });
+                });
+            }
+
+            addBirthdayForm?.addEventListener('submit', (e) => {
+                e.preventDefault();
+                const name = bdayPersonName.value.trim();
+                const mmdd = normalizeMonthDay(bdayDateInput.value);
+                if (!name || !mmdd) return;
+
+                const list = loadBirthdays();
+                list.push({
+                    id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+                    name,
+                    mmdd,
+                    source: 'Manual'
+                });
+                saveBirthdays(list);
+                bdayPersonName.value = '';
+                bdayDateInput.value = '';
+                applyActiveBirthday();
+                playPopSound();
+            });
+
+            resetDefaultBdaysBtn?.addEventListener('click', () => {
+                localStorage.removeItem(STORAGE_KEY);
+                applyActiveBirthday();
+            });
+
+            icsFileInput?.addEventListener('change', (e) => {
+                const file = e.target.files?.[0];
+                if (!file) return;
+                const reader = new FileReader();
+                reader.onload = () => {
+                    const text = String(reader.result || '');
+                    const blocks = text.split('BEGIN:VEVENT').slice(1);
+                    const existing = loadBirthdays();
+                    let addedCount = 0;
+
+                    blocks.forEach(block => {
+                        const summaryMatch = block.match(/SUMMARY:(.*)/i);
+                        const dtMatch = block.match(/DTSTART(?:;[^:]+)?:(\d{4})(\d{2})(\d{2})/i);
+                        if (!summaryMatch || !dtMatch) return;
+
+                        const rawSummary = summaryMatch[1].trim().replace(/\\,/g, ',');
+                        const mmdd = `${dtMatch[2]}-${dtMatch[3]}`;
+                        const cleanName = rawSummary.replace(/('s)?\s*birthday/i, '').trim() || rawSummary;
+
+                        const duplicate = existing.some(
+                            item => item.name.toLowerCase() === cleanName.toLowerCase() && item.mmdd === mmdd
+                        );
+                        if (!duplicate) {
+                            existing.push({
+                                id: `ics-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+                                name: cleanName,
+                                mmdd,
+                                source: 'ICS'
+                            });
+                            addedCount++;
+                        }
+                    });
+
+                    saveBirthdays(existing);
+                    applyActiveBirthday();
+                    calendarSyncStatus.textContent = `Imported ${addedCount} birthday event(s) from ${file.name}.`;
+                };
+                reader.readAsText(file);
+            });
+
+            const savedGcal = JSON.parse(localStorage.getItem(GCAL_CONFIG_KEY) || '{}');
+            if (savedGcal.apiKey && gcalApiKeyInput) gcalApiKeyInput.value = savedGcal.apiKey;
+            if (savedGcal.calendarId && gcalIdInput) gcalIdInput.value = savedGcal.calendarId;
+
+            syncGoogleCalBtn?.addEventListener('click', async () => {
+                const apiKey = gcalApiKeyInput?.value.trim();
+                const calendarId = gcalIdInput?.value.trim();
+                if (!apiKey || !calendarId) {
+                    calendarSyncStatus.textContent = 'Enter both a Google Calendar API Key and Calendar ID, or import an .ics file.';
+                    return;
+                }
+
+                localStorage.setItem(GCAL_CONFIG_KEY, JSON.stringify({ apiKey, calendarId }));
+                calendarSyncStatus.textContent = 'Syncing with Google Calendar...';
+
+                try {
+                    const url = `https://www.googleapis.com/calendar/v3/calendars/${encodeURIComponent(calendarId)}/events?q=birthday&singleEvents=true&maxResults=250&key=${encodeURIComponent(apiKey)}`;
+                    const res = await fetch(url);
+                    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                    const data = await res.json();
+                    const events = Array.isArray(data.items) ? data.items : [];
+                    const existing = loadBirthdays();
+                    let added = 0;
+
+                    events.forEach(ev => {
+                        const startRaw = ev.start?.date || ev.start?.dateTime || '';
+                        const datePart = startRaw.slice(0, 10);
+                        const mmdd = normalizeMonthDay(datePart);
+                        const summary = (ev.summary || '').trim();
+                        if (!summary || !mmdd) return;
+
+                        const cleanName = summary.replace(/('s)?\s*birthday/i, '').trim() || summary;
+                        const dup = existing.some(
+                            item => item.name.toLowerCase() === cleanName.toLowerCase() && item.mmdd === mmdd
+                        );
+                        if (!dup) {
+                            existing.push({
+                                id: `gcal-${ev.id || Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+                                name: cleanName,
+                                mmdd,
+                                source: 'Google Calendar'
+                            });
+                            added++;
+                        }
+                    });
+
+                    saveBirthdays(existing);
+                    applyActiveBirthday();
+                    calendarSyncStatus.textContent = `Google Calendar sync complete (${added} new birthday event(s) added).`;
+                } catch (err) {
+                    calendarSyncStatus.textContent = `Google Calendar sync failed (${err.message}). You can also import an .ics file.`;
+                }
+            });
+
+            applyActiveBirthday();
+
+            // --- Kinetic Title ---
             const fullTitleText = "Happy Birthday!";
-            let currentAnimMode = 'wave'; // Options: 'wave', 'cyber', 'jelly', 'flip'
-            
+            let currentAnimMode = 'wave';
+
             function renderKineticTitle(text, animMode = currentAnimMode) {
                 if (!animatedTitle) return;
                 animatedTitle.innerHTML = '';
                 const words = text.split(' ');
-                
+
                 words.forEach((word, wIdx) => {
                     const wordSpan = document.createElement('span');
                     wordSpan.className = 'inline-block whitespace-nowrap mr-3';
-                    
+
                     word.split('').forEach((char, cIdx) => {
                         const letterSpan = document.createElement('span');
-                        
-                        // Apply animation mode class
-                        let animClass = `anim-${animMode}`;
-                        letterSpan.className = `letter-span shimmer-text ${animClass}`;
+                        letterSpan.className = `letter-span shimmer-text anim-${animMode}`;
                         letterSpan.textContent = char;
-                        
-                        // Stagger animation timing across letters
-                        const delay = (wIdx * 4 + cIdx) * 0.08;
-                        letterSpan.style.animationDelay = `${delay}s`;
+                        letterSpan.style.animationDelay = `${(wIdx * 4 + cIdx) * 0.08}s`;
 
-                        // Click individual letter to trigger particle pop & sound
                         letterSpan.addEventListener('click', (e) => {
                             e.stopPropagation();
                             triggerPopConfetti(e.clientX, e.clientY);
                             playPopSound();
-                            
-                            // Temporary wobble burst on click
-                            letterSpan.style.transform = 'scale(1.6) rotate(15deg)';
-                            setTimeout(() => {
-                                letterSpan.style.transform = '';
-                            }, 300);
+                            letterSpan.classList.add('burst');
+                            setTimeout(() => letterSpan.classList.remove('burst'), 280);
                         });
 
                         wordSpan.appendChild(letterSpan);
@@ -585,48 +931,38 @@
 
             renderKineticTitle(fullTitleText, currentAnimMode);
 
-            // Toggle Text FX Buttons
-            const animToggleBtns = document.querySelectorAll('.anim-toggle-btn');
-            animToggleBtns.forEach(btn => {
+            document.querySelectorAll('.anim-toggle-btn').forEach(btn => {
                 btn.addEventListener('click', () => {
-                    animToggleBtns.forEach(b => {
-                        b.classList.remove('active-anim', 'bg-pink-500/30', 'border-pink-400/60', 'text-pink-200');
+                    document.querySelectorAll('.anim-toggle-btn').forEach(b => {
+                        b.classList.remove('bg-pink-500/30', 'border-pink-400/60', 'text-pink-200');
                         b.classList.add('bg-white/10', 'border-white/20', 'text-gray-300');
                     });
-                    
-                    btn.classList.add('active-anim', 'bg-pink-500/30', 'border-pink-400/60', 'text-pink-200');
+                    btn.classList.add('bg-pink-500/30', 'border-pink-400/60', 'text-pink-200');
                     btn.classList.remove('bg-white/10', 'border-white/20', 'text-gray-300');
-                    
-                    const mode = btn.getAttribute('data-anim');
-                    currentAnimMode = mode;
+                    currentAnimMode = btn.getAttribute('data-anim');
                     renderKineticTitle(fullTitleText, currentAnimMode);
                     playPopSound();
                 });
             });
 
-            // --- 3D Glass Card Tilt & Parallax Physics with Safe Guards ---
-            // Only enable mouse tilt on non-touch desktop devices to prevent mobile zoom/glitch
+            // --- 3D Card Tilt (Desktop Pointer Only) ---
             const isTouchDevice = window.matchMedia('(pointer: coarse)').matches;
-
             if (heroCard && !isTouchDevice) {
                 heroCard.addEventListener('mousemove', (e) => {
-                    if (typeof heroCard.getBoundingClientRect !== 'function') return;
                     const rect = heroCard.getBoundingClientRect();
                     const x = e.clientX - rect.left - rect.width / 2;
                     const y = e.clientY - rect.top - rect.height / 2;
-                    
-                    const rotateX = (-y / rect.height) * 12;
-                    const rotateY = (x / rect.width) * 12;
-
-                    heroCard.style.transform = `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) scale3d(1.02, 1.02, 1.02)`;
+                    const rotateX = (-y / rect.height) * 10;
+                    const rotateY = (x / rect.width) * 10;
+                    heroCard.style.transform = `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) scale3d(1.015, 1.015, 1.015)`;
                 });
 
                 heroCard.addEventListener('mouseleave', () => {
-                    heroCard.style.transform = `perspective(1000px) rotateX(0deg) rotateY(0deg) scale3d(1, 1, 1)`;
+                    heroCard.style.transform = 'perspective(1000px) rotateX(0deg) rotateY(0deg) scale3d(1, 1, 1)';
                 });
             }
 
-            // --- Self-Contained Native Canvas Confetti Engine ---
+            // --- Confetti Engine ---
             const confettiCanvas = document.getElementById('confettiCanvas');
             const cCtx = confettiCanvas ? confettiCanvas.getContext('2d') : null;
             let confettiParticles = [];
@@ -673,7 +1009,6 @@
                     ctx.rotate((this.rotation * Math.PI) / 180);
                     ctx.globalAlpha = Math.max(0, this.opacity);
                     ctx.fillStyle = this.color;
-
                     if (this.shape === 'rect') {
                         ctx.fillRect(-this.size / 2, -this.size / 2, this.size, this.size * 0.6);
                     } else {
@@ -707,10 +1042,15 @@
                 for (let i = 0; i < count; i++) {
                     const angle = Math.random() * Math.PI * 2;
                     const speed = Math.random() * 18 + 5;
-                    const vx = Math.cos(angle) * speed;
-                    const vy = Math.sin(angle) * speed - 6;
-                    const color = colors[Math.floor(Math.random() * colors.length)];
-                    confettiParticles.push(new ConfettiParticle(centerX, centerY, vx, vy, color));
+                    confettiParticles.push(
+                        new ConfettiParticle(
+                            centerX,
+                            centerY,
+                            Math.cos(angle) * speed,
+                            Math.sin(angle) * speed - 6,
+                            colors[Math.floor(Math.random() * colors.length)]
+                        )
+                    );
                 }
             }
 
@@ -720,40 +1060,42 @@
                 for (let i = 0; i < count; i++) {
                     const angle = Math.random() * Math.PI * 2;
                     const speed = Math.random() * 8 + 2;
-                    const vx = Math.cos(angle) * speed;
-                    const vy = Math.sin(angle) * speed - 2;
-                    const color = colors[Math.floor(Math.random() * colors.length)];
-                    confettiParticles.push(new ConfettiParticle(x, y, vx, vy, color));
+                    confettiParticles.push(
+                        new ConfettiParticle(
+                            x,
+                            y,
+                            Math.cos(angle) * speed,
+                            Math.sin(angle) * speed - 2,
+                            colors[Math.floor(Math.random() * colors.length)]
+                        )
+                    );
                 }
             }
 
-            // --- Floating Balloons Generator ---
+            // --- Balloons ---
             const balloonColors = [
-                'rgba(255, 45, 85, 0.7)',   // Pink
-                'rgba(112, 0, 255, 0.7)',   // Purple
-                'rgba(0, 242, 254, 0.7)',   // Cyan
-                'rgba(252, 227, 138, 0.7)', // Yellow
-                'rgba(255, 107, 107, 0.7)'  // Coral
+                'rgba(255, 45, 85, 0.72)',
+                'rgba(112, 0, 255, 0.72)',
+                'rgba(0, 242, 254, 0.72)',
+                'rgba(252, 227, 138, 0.72)',
+                'rgba(255, 107, 107, 0.72)'
             ];
 
             function createBalloon() {
                 if (!balloonsContainer) return;
                 const balloon = document.createElement('div');
                 balloon.className = 'balloon';
-                
-                const size = Math.floor(Math.random() * 30) + 40; // 40px to 70px
+                const size = Math.floor(Math.random() * 30) + 40;
                 const color = balloonColors[Math.floor(Math.random() * balloonColors.length)];
-                const leftPos = Math.random() * 90 + 5; // 5% to 95%
-                const duration = Math.random() * 6 + 8; // 8s to 14s
+                const duration = Math.random() * 6 + 8;
 
                 balloon.style.width = `${size}px`;
                 balloon.style.height = `${size * 1.25}px`;
                 balloon.style.backgroundColor = color;
-                balloon.style.left = `${leftPos}%`;
+                balloon.style.left = `${Math.random() * 90 + 5}%`;
                 balloon.style.animationDuration = `${duration}s`;
-                balloon.style.boxShadow = `inset -5px -5px 10px rgba(0,0,0,0.2), inset 5px 5px 10px rgba(255,255,255,0.4)`;
+                balloon.style.boxShadow = 'inset -5px -5px 10px rgba(0,0,0,0.2), inset 5px 5px 10px rgba(255,255,255,0.35)';
 
-                // Click balloon to pop effect
                 balloon.addEventListener('click', (e) => {
                     e.stopPropagation();
                     triggerPopConfetti(e.clientX, e.clientY);
@@ -762,20 +1104,16 @@
                 });
 
                 balloonsContainer.appendChild(balloon);
-
-                // Clean up balloon after animation completes
-                setTimeout(() => {
-                    if (balloon.parentNode) {
-                        balloon.remove();
-                    }
-                }, duration * 1000);
+                setTimeout(() => balloon.remove(), duration * 1000);
             }
 
             const balloonFrequency = window.innerWidth < 640 ? 3000 : 1500;
             setInterval(createBalloon, balloonFrequency);
-            for(let i = 0; i < (window.innerWidth < 640 ? 2 : 5); i++) setTimeout(createBalloon, i * 600);
+            for (let i = 0; i < (window.innerWidth < 640 ? 2 : 5); i++) {
+                setTimeout(createBalloon, i * 600);
+            }
 
-            // --- Background Sparkles Particle Canvas Engine ---
+            // --- Sparkles ---
             const canvas = document.getElementById('sparklesCanvas');
             const ctx = canvas ? canvas.getContext('2d') : null;
             let particles = [];
@@ -790,10 +1128,7 @@
             resizeCanvas();
 
             class Particle {
-                constructor() {
-                    this.reset();
-                }
-
+                constructor() { this.reset(); }
                 reset() {
                     if (!canvas) return;
                     this.x = Math.random() * canvas.width;
@@ -803,12 +1138,10 @@
                     this.speedY = Math.random() * 0.5 + 0.1;
                     this.color = ['#ff2d55', '#00f2fe', '#7000ff', '#fce38a'][Math.floor(Math.random() * 4)];
                 }
-
                 update() {
                     this.y -= this.speedY;
                     if (this.y < 0) this.reset();
                 }
-
                 draw() {
                     if (!ctx) return;
                     ctx.save();
@@ -822,9 +1155,7 @@
             }
 
             const sparkleCount = window.innerWidth < 640 ? 25 : 60;
-            for (let i = 0; i < sparkleCount; i++) {
-                particles.push(new Particle());
-            }
+            for (let i = 0; i < sparkleCount; i++) particles.push(new Particle());
 
             function animateParticles() {
                 if (ctx && canvas) {
@@ -838,7 +1169,7 @@
             }
             animateParticles();
 
-            // --- Audio Synthesizer (Web Audio API Happy Birthday Tune) ---
+            // --- Web Audio Synthesizer ---
             let audioCtx = null;
             let isPlayingAudio = false;
             let currentTuneTimeout = null;
@@ -850,33 +1181,14 @@
             };
 
             const melody = [
-                { note: 'C4', duration: 0.35 },
-                { note: 'C4', duration: 0.15 },
-                { note: 'D4', duration: 0.5 },
-                { note: 'C4', duration: 0.5 },
-                { note: 'F4', duration: 0.5 },
-                { note: 'E4', duration: 1.0 },
-
-                { note: 'C4', duration: 0.35 },
-                { note: 'C4', duration: 0.15 },
-                { note: 'D4', duration: 0.5 },
-                { note: 'C4', duration: 0.5 },
-                { note: 'G4', duration: 0.5 },
-                { note: 'F4', duration: 1.0 },
-
-                { note: 'C4', duration: 0.35 },
-                { note: 'C4', duration: 0.15 },
-                { note: 'C5', duration: 0.5 },
-                { note: 'A4', duration: 0.5 },
-                { note: 'F4', duration: 0.5 },
-                { note: 'E4', duration: 0.5 },
-                { note: 'D4', duration: 0.8 },
-
-                { note: 'A#4', duration: 0.35 },
-                { note: 'A#4', duration: 0.15 },
-                { note: 'A4', duration: 0.5 },
-                { note: 'F4', duration: 0.5 },
-                { note: 'G4', duration: 0.5 },
+                { note: 'C4', duration: 0.35 }, { note: 'C4', duration: 0.15 }, { note: 'D4', duration: 0.5 },
+                { note: 'C4', duration: 0.5 }, { note: 'F4', duration: 0.5 }, { note: 'E4', duration: 1.0 },
+                { note: 'C4', duration: 0.35 }, { note: 'C4', duration: 0.15 }, { note: 'D4', duration: 0.5 },
+                { note: 'C4', duration: 0.5 }, { note: 'G4', duration: 0.5 }, { note: 'F4', duration: 1.0 },
+                { note: 'C4', duration: 0.35 }, { note: 'C4', duration: 0.15 }, { note: 'C5', duration: 0.5 },
+                { note: 'A4', duration: 0.5 }, { note: 'F4', duration: 0.5 }, { note: 'E4', duration: 0.5 },
+                { note: 'D4', duration: 0.8 }, { note: 'A#4', duration: 0.35 }, { note: 'A#4', duration: 0.15 },
+                { note: 'A4', duration: 0.5 }, { note: 'F4', duration: 0.5 }, { note: 'G4', duration: 0.5 },
                 { note: 'F4', duration: 1.2 }
             ];
 
@@ -888,20 +1200,15 @@
 
             function playNote(freq, duration) {
                 if (!audioCtx || !isPlayingAudio) return;
-
                 const osc = audioCtx.createOscillator();
                 const gain = audioCtx.createGain();
-
                 osc.type = 'sine';
                 osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
-
                 gain.gain.setValueAtTime(0, audioCtx.currentTime);
                 gain.gain.linearRampToValueAtTime(0.2, audioCtx.currentTime + 0.05);
                 gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
-
                 osc.connect(gain);
                 gain.connect(audioCtx.destination);
-
                 osc.start();
                 osc.stop(audioCtx.currentTime + duration);
             }
@@ -909,117 +1216,231 @@
             function playPopSound() {
                 initAudio();
                 if (!audioCtx) return;
-
                 const osc = audioCtx.createOscillator();
                 const gain = audioCtx.createGain();
-
                 osc.type = 'triangle';
                 osc.frequency.setValueAtTime(400, audioCtx.currentTime);
                 osc.frequency.exponentialRampToValueAtTime(80, audioCtx.currentTime + 0.1);
-
                 gain.gain.setValueAtTime(0.3, audioCtx.currentTime);
                 gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.1);
-
                 osc.connect(gain);
                 gain.connect(audioCtx.destination);
-
                 osc.start();
                 osc.stop(audioCtx.currentTime + 0.1);
             }
 
             function playSong(index = 0) {
                 if (!isPlayingAudio) return;
-
                 if (index >= melody.length) {
                     currentTuneTimeout = setTimeout(() => playSong(0), 1000);
                     return;
                 }
-
                 const noteItem = melody[index];
                 playNote(notes[noteItem.note], noteItem.duration);
-
-                currentTuneTimeout = setTimeout(() => {
-                    playSong(index + 1);
-                }, noteItem.duration * 750);
+                currentTuneTimeout = setTimeout(() => playSong(index + 1), noteItem.duration * 750);
             }
 
-            if (audioToggleBtn) {
-                audioToggleBtn.addEventListener('click', () => {
-                    initAudio();
-                    if (audioCtx && audioCtx.state === 'suspended') {
-                        audioCtx.resume();
-                    }
-
-                    isPlayingAudio = !isPlayingAudio;
-
-                    if (isPlayingAudio) {
-                        if (audioIcon) audioIcon.className = "fa-solid fa-volume-high text-cyan-400 animate-pulse";
-                        if (audioStatus) audioStatus.textContent = "Music ON";
-                        playSong(0);
-                    } else {
-                        if (audioIcon) audioIcon.className = "fa-solid fa-volume-xmark text-pink-400";
-                        if (audioStatus) audioStatus.textContent = "Music OFF";
-                        if (currentTuneTimeout) clearTimeout(currentTuneTimeout);
-                    }
-                });
-            }
-
-            // Celebrate Button Event
-            if (celebrateBtn) {
-                celebrateBtn.addEventListener('click', () => {
-                    triggerMassiveConfetti();
-                    renderKineticTitle(fullTitleText);
-                    
-                    if (!isPlayingAudio && audioToggleBtn) {
-                        audioToggleBtn.click();
-                    }
-                });
-            }
-
-            if (confettiBtn) {
-                confettiBtn.addEventListener('click', () => {
-                    triggerMassiveConfetti();
-                });
-            }
-
-            // --- Modal Dialog Interactivity ---
-            function openModal() {
-                if (cardModal && modalContainer) {
-                    cardModal.classList.remove('opacity-0', 'pointer-events-none');
-                    modalContainer.classList.remove('scale-90');
-                    modalContainer.classList.add('scale-100');
+            audioToggleBtn?.addEventListener('click', () => {
+                initAudio();
+                if (audioCtx?.state === 'suspended') audioCtx.resume();
+                isPlayingAudio = !isPlayingAudio;
+                if (isPlayingAudio) {
+                    if (audioIcon) audioIcon.className = 'fa-solid fa-volume-high text-cyan-400 animate-pulse';
+                    if (audioStatus) audioStatus.textContent = 'Music ON';
+                    playSong(0);
+                } else {
+                    if (audioIcon) audioIcon.className = 'fa-solid fa-volume-xmark text-pink-400';
+                    if (audioStatus) audioStatus.textContent = 'Music OFF';
+                    clearTimeout(currentTuneTimeout);
                 }
-            }
+            });
 
-            function closeModal() {
-                if (cardModal && modalContainer) {
-                    cardModal.classList.add('opacity-0', 'pointer-events-none');
-                    modalContainer.classList.remove('scale-100');
-                    modalContainer.classList.add('scale-90');
-                }
-            }
-
-            if (openCardBtn) openCardBtn.addEventListener('click', openModal);
-            if (closeCardBtn) closeCardBtn.addEventListener('click', closeModal);
-
-            if (cardModal) {
-                cardModal.addEventListener('click', (e) => {
-                    if (e.target === cardModal) closeModal();
-                });
-            }
-
-            if (modalConfettiBtn) {
-                modalConfettiBtn.addEventListener('click', () => {
-                    triggerMassiveConfetti();
-                    closeModal();
-                });
-            }
-
-            // Initial confetti burst on load
-            setTimeout(() => {
+            celebrateBtn?.addEventListener('click', () => {
                 triggerMassiveConfetti();
-            }, 600);
+                renderKineticTitle(fullTitleText);
+                if (!isPlayingAudio && audioToggleBtn) audioToggleBtn.click();
+            });
+
+            confettiBtn?.addEventListener('click', triggerMassiveConfetti);
+
+            // --- Modals ---
+            function toggleModal(backdrop, panel, open) {
+                if (!backdrop || !panel) return;
+                if (open) {
+                    backdrop.classList.remove('opacity-0', 'pointer-events-none');
+                    panel.classList.remove('scale-90');
+                    panel.classList.add('scale-100');
+                } else {
+                    backdrop.classList.add('opacity-0', 'pointer-events-none');
+                    panel.classList.remove('scale-100');
+                    panel.classList.add('scale-90');
+                }
+            }
+
+            openCardBtn?.addEventListener('click', () => toggleModal(cardModal, modalContainer, true));
+            closeCardBtn?.addEventListener('click', () => toggleModal(cardModal, modalContainer, false));
+            cardModal?.addEventListener('click', (e) => {
+                if (e.target === cardModal) toggleModal(cardModal, modalContainer, false);
+            });
+            modalConfettiBtn?.addEventListener('click', () => {
+                triggerMassiveConfetti();
+                toggleModal(cardModal, modalContainer, false);
+            });
+
+            openCalendarBtn?.addEventListener('click', () => toggleModal(calendarModal, calendarModalContainer, true));
+            closeCalendarBtn?.addEventListener('click', () => toggleModal(calendarModal, calendarModalContainer, false));
+            calendarModal?.addEventListener('click', (e) => {
+                if (e.target === calendarModal) toggleModal(calendarModal, calendarModalContainer, false);
+            });
+
+            setTimeout(triggerMassiveConfetti, 600);
         });
     </script>
+    <script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+  import { getAnalytics } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-analytics.js";
+  import {
+    getFirestore,
+    collection,
+    query,
+    where,
+    getDocs,
+    addDoc,
+    deleteDoc,
+    doc
+  } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyDXHT93N1SKCw_LF7oqWlfkX8pb8d06f4k",
+    authDomain: "celebr8-b359b.firebaseapp.com",
+    projectId: "celebr8-b359b",
+    storageBucket: "celebr8-b359b.firebasestorage.app",
+    messagingSenderId: "710044452182",
+    appId: "1:710044452182:web:cb1205d8b428f5009a82f7",
+    measurementId: "G-E5RHK9P8DM"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const analytics = getAnalytics(app);
+  const db = getFirestore(app);
+
+  const addBirthdayForm = document.getElementById("addBirthdayForm");
+  const bdayPersonName = document.getElementById("bdayPersonName");
+  const bdayDateInput = document.getElementById("bdayDateInput");
+  const birthdayListEl = document.getElementById("birthdayList");
+  const statusEl = document.getElementById("calendarSyncStatus");
+
+  function getTodayMonthDay() {
+    const now = new Date();
+    const mm = String(now.getMonth() + 1).padStart(2, "0");
+    const dd = String(now.getDate()).padStart(2, "0");
+    return `${mm}-${dd}`;
+  }
+
+  function formatMonthDayLabel(mmdd) {
+    const [mm, dd] = String(mmdd).split("-").map(Number);
+    const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+    if (!mm || !dd || mm < 1 || mm > 12) return mmdd;
+    return `${months[mm - 1]} ${dd}`;
+  }
+
+  async function syncBirthdaysFromFirestore() {
+    const todayKey = getTodayMonthDay(); // "12-08"
+    const allSnap = await getDocs(collection(db, "birthdays"));
+
+    const allItems = [];
+    const todayNames = [];
+
+    allSnap.forEach((docSnap) => {
+      const data = docSnap.data();
+      if (!data || !data.name || !data.mmdd) return;
+      const item = {
+        id: docSnap.id,
+        name: String(data.name).trim(),
+        mmdd: String(data.mmdd).trim()
+      };
+      allItems.push(item);
+      if (item.mmdd === todayKey) {
+        todayNames.push(item.name);
+      }
+    });
+
+    const specialNameEl = document.getElementById("specialName");
+    const modalNameEl = document.getElementById("modalName");
+    const badgeEl = document.getElementById("birthdaySourceBadge");
+
+    if (todayNames.length > 0) {
+      const displayName = todayNames.join(" & ");
+      if (specialNameEl) specialNameEl.textContent = displayName;
+      if (modalNameEl) modalNameEl.textContent = displayName;
+      if (badgeEl) badgeEl.textContent = `Firebase Sync • ${formatMonthDayLabel(todayKey)}`;
+      if (statusEl) {
+        statusEl.innerHTML = `Active honoree: <span class="text-white font-semibold">${displayName}</span> • Synced from Firestore (${formatMonthDayLabel(todayKey)})`;
+      }
+    } else if (statusEl) {
+      statusEl.innerHTML = `Active honoree: <span class="text-white font-semibold">Abish</span> • No Firestore match for ${formatMonthDayLabel(todayKey)}`;
+    }
+
+    if (birthdayListEl) {
+      birthdayListEl.innerHTML = allItems.length === 0
+        ? `<li class="text-xs text-gray-500 py-2">No birthdays in Firestore yet. Add one above.</li>`
+        : allItems.map((item) => {
+            const isToday = item.mmdd === todayKey;
+            return `
+              <li class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl border text-xs sm:text-sm ${
+                isToday ? "bg-pink-500/15 border-pink-400/50 text-white" : "bg-white/5 border-white/10 text-gray-200"
+              }">
+                <div class="truncate">
+                  <span class="font-bold">${item.name}</span>
+                  <span class="text-gray-400 text-xs ml-2">${formatMonthDayLabel(item.mmdd)}</span>
+                  ${isToday ? '<span class="ml-2 px-2 py-0.5 rounded-full bg-pink-500/30 text-pink-200 text-[10px] font-semibold">Today!</span>' : ""}
+                </div>
+                <button type="button" data-firestore-id="${item.id}" class="delete-firestore-btn text-gray-400 hover:text-pink-400 px-1.5 py-0.5 transition-colors" aria-label="Delete birthday">
+                  <i class="fa-solid fa-trash-can text-xs"></i>
+                </button>
+              </li>
+            `;
+          }).join("");
+
+      birthdayListEl.querySelectorAll(".delete-firestore-btn").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          const docId = btn.getAttribute("data-firestore-id");
+          if (!docId) return;
+          await deleteDoc(doc(db, "birthdays", docId));
+          await syncBirthdaysFromFirestore();
+        });
+      });
+    }
+  }
+
+  addBirthdayForm?.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const name = bdayPersonName?.value.trim();
+    const dateVal = bdayDateInput?.value || "";
+    const parts = dateVal.split("-");
+    if (!name || parts.length !== 3) return;
+
+    const mmdd = `${parts[1].padStart(2, "0")}-${parts[2].padStart(2, "0")}`;
+
+    try {
+      await addDoc(collection(db, "birthdays"), {
+        name,
+        mmdd,
+        source: "manual"
+      });
+      bdayPersonName.value = "";
+      bdayDateInput.value = "";
+      await syncBirthdaysFromFirestore();
+    } catch (err) {
+      console.error("Failed to save birthday to Firestore:", err);
+      if (statusEl) statusEl.textContent = `Firestore save failed: ${err.message}`;
+    }
+  });
+
+  syncBirthdaysFromFirestore().catch((err) => {
+    console.error("Firestore sync error:", err);
+  });
+</script>
 </body>
+
 </html>
